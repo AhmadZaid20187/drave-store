@@ -9,9 +9,12 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@heroui/react": "^3.2.8",
+    "@heroui/react": "^3.2.9",
     "@heroui/styles": "^3.2.8",
+    "better-auth": "^1.7.30",
+    "framer-motion": "^15.0.2",
     "lucide-react": "^1.89.0",
+    "mongodb": "^7.10.0",
     "mongoose": "^9.13.2",
     "motion": "^15.0.2",
     "next": "16.5.0",

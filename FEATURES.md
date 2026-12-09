@@ -24,6 +24,6 @@
 
 ## Design
 
-- Colors: #0A0A0A, #FFFFFF, #F5F5F5, #E5E5E5, #737373
-- Fonts: Playfair Display (headings), Inter (body)
-- Notes: monochrome streetwear style, white pages with black accents, square corners, match the screenshots
+- Colors: black #0A0A0A, off-white #F4F1EA, cream #E9E3D8, account bg #FAF8F5, grays #F5F5F5 to #171717
+- Fonts: Inter (body), Playfair Display (headlines)
+- Notes: dark streetwear style, match the screenshots. Tiny uppercase tracked labels, Framer Motion reveals, clip-path image reveals, spring cart drawer, container max 1400px

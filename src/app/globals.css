@@ -1,26 +1,130 @@
 @import "tailwindcss";
-@import "@heroui/styles";
 
-:root {
-  --background: #ffffff;
-  --foreground: #0a0a0a;
-  --accent: #0a0a0a;
-  --accent-foreground: #ffffff;
-  --muted: #737373;
-  --border: #e5e5e5;
-  --radius: 0rem;
-  --field-radius: 0rem;
+/* ============================================
+   DRAVE DESIGN TOKENS
+   Defined in @theme so Tailwind makes utilities:
+   bg-ink, text-bone, border-line, font-serif ...
+   ============================================ */
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, serif;
 }
 
-@theme inline {
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-playfair);
-  --color-ink: #0a0a0a;
-  --color-soft: #f5f5f5;
+@theme {
+  --color-ink: #0A0A0A;
+  --color-ink-2: #111111;
+  --color-ink-3: #1A1A1A;
+  --color-bone: #F4F1EA;
+  --color-cream: #E9E3D8;
+  --color-paper: #FAF8F5;
+  --color-line: #E5E5E5;
+
+  --ease-luxury: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  --animate-marquee: marquee 28s linear infinite;
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+}
+
+/* ============================================
+   BASE
+   ============================================ */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+  background-color: #FFFFFF;
+  color: var(--color-ink);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: var(--color-ink);
+  color: #FFFFFF;
+}
+
+:focus-visible {
+  outline: 1.5px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* Thin scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: #F5F5F5; }
+::-webkit-scrollbar-thumb { background: #A3A3A3; border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: #525252; }
+
+/* ============================================
+   LAYOUT UTILITIES
+   ============================================ */
+.container-drave {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+@media (min-width: 768px)  { .container-drave { padding-inline: 2.5rem; } }
+@media (min-width: 1280px) { .container-drave { padding-inline: 4rem; } }
+
+/* Hide scrollbar but keep scrolling (used by mobile tab bars) */
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar { display: none; }
+
+/* ============================================
+   EFFECTS
+   ============================================ */
+
+/* Link underline that grows on hover */
+.animated-underline {
+  position: relative;
+  text-decoration: none;
+}
+.animated-underline::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background-color: currentColor;
+  transition: width 300ms ease;
+}
+.animated-underline:hover::after { width: 100%; }
+
+/* Film grain for dark sections. Add class "grain" to the section. */
+.grain { position: relative; isolation: isolate; }
+.grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* ============================================
+   REDUCED MOTION
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
