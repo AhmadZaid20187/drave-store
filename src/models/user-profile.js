@@ -1,13 +1,12 @@
-import { ROLES } from "../lib/constants.js";
 import { checkAddress, checkTimestamps, isNonEmptyString } from "./shared.js";
 
 // userProfiles collection
-// Better Auth keeps its own "user" collection (name, email, password).
-// This collection holds the shop-specific data for that user.
+// Better Auth keeps its own "user" collection (name, email, password, role).
+// This collection holds the extra shop data for that user.
+// The role lives on the Better Auth user (see src/lib/auth.js), not here.
 //
 // {
 //   userId: "better-auth-user-id",   unique, links to the Better Auth user
-//   role: "customer",                customer | admin
 //   phone: "01712345678",            optional
 //   addresses: [{ fullName, phone, address, city }],
 //   createdAt: Date,
@@ -25,10 +24,6 @@ export function validateUserProfile(profile) {
   }
 
   if (!isNonEmptyString(profile.userId)) errors.push("userId is required");
-
-  if (!ROLES.includes(profile.role)) {
-    errors.push(`role must be one of: ${ROLES.join(", ")}`);
-  }
 
   if (
     profile.phone !== undefined &&
@@ -54,7 +49,5 @@ export function validateUserProfile(profile) {
 export async function createUserProfileIndexes(db) {
   await db.collection(USER_PROFILES).createIndexes([
     { key: { userId: 1 }, name: "userId_unique", unique: true },
-    // Admin: customer list
-    { key: { role: 1, createdAt: -1 }, name: "role_created" },
   ]);
 }

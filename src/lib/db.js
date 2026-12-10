@@ -1,15 +1,16 @@
 import { MongoClient } from "mongodb";
 
 // One shared MongoClient for the app, using the native MongoDB driver.
-// In development, Next.js hot reload re-runs this module, so the connection
+// In development, Next.js hot reload re-runs this module, so the client
 // is cached on globalThis to stop every save from opening a new pool.
+// The app code, Better Auth and the scripts all use this same client.
 
-const DB_NAME = "drave";
+export const DB_NAME = "drave";
 const isDev = process.env.NODE_ENV === "development";
 
-let clientPromise; // used outside development
+let sharedClient; // used outside development
 
-function connect() {
+function createClient() {
   const uri = process.env.MONGODB_URI;
 
   if (!uri) {
@@ -18,23 +19,28 @@ function connect() {
     );
   }
 
-  return new MongoClient(uri).connect().catch((error) => {
-    // Forget the failed attempt so the next call can try again
-    if (isDev) globalThis._mongoClientPromise = undefined;
-    else clientPromise = undefined;
-    throw error;
-  });
+  return new MongoClient(uri);
 }
 
-// Returns the connected MongoClient (Better Auth and scripts need it)
-export function getClient() {
+// The shared client object, right away (not awaited). The driver connects on
+// the first query. Better Auth needs it this way because its adapter is set up
+// when src/lib/auth.js loads.
+export function getMongoClient() {
   if (isDev) {
-    globalThis._mongoClientPromise ??= connect();
-    return globalThis._mongoClientPromise;
+    globalThis._mongoClient ??= createClient();
+    return globalThis._mongoClient;
   }
 
-  clientPromise ??= connect();
-  return clientPromise;
+  sharedClient ??= createClient();
+  return sharedClient;
+}
+
+// The connected client. connect() does nothing if already connected,
+// and can be called again after a failed attempt.
+export async function getClient() {
+  const client = getMongoClient();
+  await client.connect();
+  return client;
 }
 
 // Returns the "drave" database

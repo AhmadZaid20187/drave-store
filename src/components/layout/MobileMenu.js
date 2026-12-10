@@ -5,17 +5,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Search, ShoppingBag, User, X } from "lucide-react";
+import { useSession } from "@/lib/auth-client";
 
 // MobileMenu: dark panel that slides in from the right on small screens.
 // With reduced motion it fades in instead of sliding, and links don't stagger.
 // Closes on the X button, the backdrop, the Escape key or any link.
 // The Cart button closes the menu and opens the cart drawer.
+// Shows "Account" (and "Admin" for admins) when signed in, "Sign in" otherwise.
 
 const EASE = [0.25, 0.46, 0.45, 0.94];
 
 export default function MobileMenu({ isOpen, onClose, links, cartCount = 0, onOpenCart }) {
   const shouldReduce = useReducedMotion();
   const closeButtonRef = useRef(null);
+  const { data: session } = useSession();
+  const user = session?.user;
 
   // While open: lock page scroll, close on Escape, move focus into the menu
   useEffect(() => {
@@ -117,10 +121,19 @@ export default function MobileMenu({ isOpen, onClose, links, cartCount = 0, onOp
                 {...linkMotion(links.length)}
                 className="relative z-10 flex items-center gap-6 px-8 pb-10 text-[11px] uppercase tracking-[0.2em] text-white/60"
               >
-                <Link href="/sign-in" onClick={onClose} className="flex items-center gap-2 hover:text-white">
+                <Link
+                  href={user ? "/account" : "/signin"}
+                  onClick={onClose}
+                  className="flex items-center gap-2 hover:text-white"
+                >
                   <User className="h-4 w-4" strokeWidth={1.5} />
-                  Account
+                  {user ? "Account" : "Sign in"}
                 </Link>
+                {user?.role === "admin" && (
+                  <Link href="/admin" onClick={onClose} className="hover:text-white">
+                    Admin
+                  </Link>
+                )}
                 <Link href="/shop" onClick={onClose} className="flex items-center gap-2 hover:text-white">
                   <Search className="h-4 w-4" strokeWidth={1.5} />
                   Search

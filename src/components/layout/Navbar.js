@@ -5,9 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
-import { Menu, Search, ShoppingBag, User } from "lucide-react";
+import { Menu, Search, ShoppingBag } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import MobileMenu from "./MobileMenu";
+import UserMenu from "./UserMenu";
 
 // Navbar: fixed header with the announcement bar on top.
 // On the homepage it is transparent over the dark hero until the page scrolls;
@@ -128,13 +129,10 @@ export default function Navbar({ announcement }) {
                 <Search className="h-5 w-5" strokeWidth={1.5} />
               </Link>
 
-              <Link
-                href="/sign-in"
-                aria-label="Account"
-                className={`${iconButton} hidden md:block`}
-              >
-                <User className="h-5 w-5" strokeWidth={1.5} />
-              </Link>
+              {/* Sign-in link, or the account menu when signed in */}
+              <div className="hidden md:block">
+                <UserMenu className={`${iconButton} block`} />
+              </div>
 
               {/* Opens the cart drawer; the badge shows the number of items */}
               <button

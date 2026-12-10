@@ -23,4 +23,5 @@ export const PAYMENT_METHODS = ["cod"];
 
 export const PAYMENT_STATUSES = ["unpaid", "paid", "refunded"];
 
+// Stored on the Better Auth user as "role" (default "customer")
 export const ROLES = ["customer", "admin"];

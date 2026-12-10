@@ -10,14 +10,15 @@
 - Step 4c: shop page (/shop). Search, category buttons and sort, all kept in the URL; skeleton loading; empty state with Clear filters
 - Step 4d: product page (/products/[slug]). 4-photo gallery (left column on desktop, row below on phones, swipe, clip-path wipe, hover zoom), color/size/quantity with per-variant stock, details accordion, "You May Also Like", styled not-found page
 - Step 5: cart. CartContext saved in localStorage, /api/cart returns live name, image, price and stock, spring cart drawer, /cart page, navbar badge, Add to cart wired. Phones get a "Back to shop" link on product pages
+- Step 6: auth and roles. Better Auth (email + password) on the shared MongoClient, /signin and /signup split pages, role on the user (customer/admin), proxy.js cookie check, requireUser/requireAdmin in the /account and /admin layouts, navbar user menu, scripts/make-admin.js
 
 ## Now
 
-- Step 6: auth and roles (Better Auth, customer/admin)
+- Step 7: checkout and orders (COD), account order history
 
 ## Next
 
-- Step 7: checkout and orders (COD), then the admin dashboard
+- Admin dashboard (products, orders, customers), then payment
 
 ## Files
 
@@ -38,6 +39,15 @@
 - src/app/api/cart/route.js: POST { items } -> live lines + subtotal
 - src/components/cart/CartDrawer.js, CartLine.js, CartView.js, useCartDetails.js
 - src/app/(store)/cart/page.js
+- src/lib/auth.js (Better Auth server), src/lib/auth-client.js (signIn, signUp, signOut, useSession), src/lib/session.js (getSession, requireUser, requireAdmin), src/lib/safe-redirect.js
+- src/app/api/auth/[...all]/route.js, src/proxy.js
+- src/app/(auth)/layout.js, signin/page.js, signup/page.js
+- src/components/auth/AuthField.js, SignInForm.js, SignUpForm.js, SignOutButton.js, auth-messages.js
+- src/components/layout/UserMenu.js
+- src/app/(store)/account/layout.js, page.js (placeholder)
+- src/app/admin/layout.js, page.js (placeholder)
+- scripts/make-admin.js: `node --env-file=.env.local scripts/make-admin.js you@email.com [--remove]`
+- .env.example: MONGODB_URI, BETTER_AUTH_SECRET, BETTER_AUTH_URL
 - src/app/(store)/shop/page.js, loading.js
 - src/components/product/ShopFilters.js
 - src/models/product.js, order.js, user-profile.js, shared.js
@@ -83,11 +93,19 @@
 - Add to cart counts what is already in the cart and never adds past stock. Lines over stock or unavailable show a red warning, and Checkout is disabled until they are fixed
 - Shipping is not calculated in the cart ("at checkout"); the fee is decided in Step 7
 - Product page on phones shows "Back to shop" instead of the breadcrumb
+- Better Auth uses the same MongoClient as the app (getMongoClient() in db.js). Its collections are user, session, account, verification in the "drave" database
+- Role lives on the Better Auth user (additionalFields role, default "customer", input: false), not in userProfiles. Sign-up requests that send role are ignored (tested). Admins are made with scripts/make-admin.js
+- proxy.js only checks that a session cookie exists for /account and /admin. The real checks are requireUser()/requireAdmin() in the layouts and pages
+- /account and /admin use export const instant = false: they depend on who is signed in, so there is no static shell worth showing first
+- Sign-in/up go to ?redirect= only if it is a path on this site (not //, not another domain, not /signin or /signup), otherwise home
+- Auth URLs are /signin and /signup (old links to /sign-in were changed)
+- Email verification is off until there is an email sender (comment in auth.js says where to turn it on)
+- .gitignore ignores .env* except .env.example
 
 ## Problems
 
 - create-next-app 16.5.1 failed (next@16.5.1 not found). Use create-next-app@16.5.0
-- Old auth had email verification required with no email sender; fix in auth step
+- Old auth had email verification required with no email sender; fixed in Step 6 (verification off for now)
 - Env variable is MONGODB_URI (not DB_URI)
 - Old Mongoose data is still in the "test" database; it is unused and can be deleted
 - mongoose is still in package.json but nothing imports it; remove with npm uninstall mongoose

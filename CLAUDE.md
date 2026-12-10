@@ -43,7 +43,10 @@ offering services to small businesses. Read FEATURES.md and PROGRESS.md first.
 - Products live in MongoDB with stock, not a hardcoded array
 - The server re-checks prices and stock at checkout. Never trust browser prices
 - No fake WELCOME10 discount. Coupons come later, as real coupons
-- Roles: customer and admin. Admin pages and APIs are protected
+- Roles: customer and admin, stored as "role" on the Better Auth user
+  (additionalFields, input: false), not in userProfiles. Make an admin with
+  scripts/make-admin.js. Admin pages and APIs are protected with requireAdmin()
+  (src/lib/session.js); proxy.js only does a quick cookie check
 - Email verification must not block sign-in until an email sender exists
 - Wishlist, reviews, coupons are "Later"
 
