@@ -7,14 +7,15 @@
 - Step 3: MongoDB with the native driver (getDb), plain JS models for products, orders and user profiles (validate + indexes), seed script, db-check route
 - Step 4a: storefront layout shell. Fixed header (announcement bar + navbar, transparent on the homepage until scroll), slide-in mobile menu, dark grain footer with newsletter UI
 - Step 4b: real homepage. Hero slider, benefits row, bestsellers from MongoDB (server component, cached), promo banners with marquee. Design check page removed
+- Step 4c: shop page (/shop). Search, category buttons and sort, all kept in the URL; skeleton loading; empty state with Clear filters
 
 ## Now
 
-- Step 4c: shop page (/shop) with search and category filter
+- Step 4d: product page (/products/[slug]) with images, size, color and stock
 
 ## Next
 
-- Product page (/products/[slug]) with images, size, color, stock, then cart
+- Cart (drawer, cart state), then auth and roles
 
 ## Files
 
@@ -25,7 +26,10 @@
 - src/app/api/db-check/route.js: GET, returns { ok, products }
 - src/lib/db.js: getDb() returns the "drave" database, getClient() for Better Auth and scripts
 - src/lib/constants.js: categories, sizes, order/payment statuses, roles
-- src/lib/format.js: formatPrice() -> "৳2,290"
+- src/lib/format.js: formatPrice() -> "৳2,290", formatCategory() -> "T-Shirts"
+- src/lib/products.js: parseShopFilters(), getShopProducts(), getShopCategories() (cached, tag "products")
+- src/app/(store)/shop/page.js, loading.js
+- src/components/product/ShopFilters.js
 - src/models/product.js, order.js, user-profile.js, shared.js
 - scripts/seed.js: run with `node --env-file=.env.local scripts/seed.js`
 - src/components/layout/AnnouncementBar.js, Navbar.js, MobileMenu.js, Footer.js
@@ -54,6 +58,10 @@
 - Homepage sections live in src/components/sections (components/home was removed)
 - Bestsellers reads MongoDB in a server component with "use cache", cacheLife("hours") and cacheTag("products"). The homepage is prerendered and revalidates hourly; the admin step should call updateTag("products") after product changes
 - Hero's first slide shows without a fade so the largest image paints early; later slides crossfade
+- Shop filters live in the URL: ?q=&category=&sort= (newest | price-asc | price-desc). Unknown values are ignored, search is capped at 60 characters and regex-escaped
+- Category and sort changes add a history entry; search typing replaces it (400ms debounce)
+- /shop reads searchParams inside <Suspense> (Cache Components rule), so the header and skeleton are static and the list streams in
+- Category buttons only show categories that have active products
 - Logo images use sizes="120px" so next/image doesn't fetch a 1920px file for a 57px logo
 
 ## Problems
