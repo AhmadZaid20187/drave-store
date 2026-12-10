@@ -3,18 +3,22 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Minus, Plus } from "lucide-react";
+import { useCart } from "@/context/CartContext";
+import { MAX_LINE_QUANTITY, lineKey } from "@/lib/cart";
 
 // ProductOptions: color, size and quantity for the product page.
 // Stock is per size + color (the product's variants):
 // - sizes with no stock in the chosen color are crossed out and disabled
 // - "Only X left" at 5 or fewer, "Sold out" at 0
 // - quantity can't go above the stock of the chosen size + color
-// "Add to cart" only logs the choice for now; the real cart comes in Step 5.
+// "Add to cart" adds the choice to the cart and opens the drawer. It never adds
+// more than is in stock, counting what is already in the cart.
 
 const LOW_STOCK = 5;
 
 export default function ProductOptions({ product }) {
   const shouldReduce = useReducedMotion();
+  const { items, addItem, openCart } = useCart();
 
   const stockOf = (size, color) =>
     product.variants.find((v) => v.size === size && v.color === color)?.stock ?? 0;
@@ -27,12 +31,19 @@ export default function ProductOptions({ product }) {
   const [size, setSize] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [sizeError, setSizeError] = useState(false);
+  const [cartNote, setCartNote] = useState("");
 
   const stock = size ? stockOf(size, color) : 0;
+  const inCart = size
+    ? items.find((item) => lineKey(item) === lineKey({ productId: product.id, size, color }))
+        ?.quantity ?? 0
+    : 0;
+  const canAdd = Math.max(0, Math.min(stock, MAX_LINE_QUANTITY) - inCart);
   const soldOutEverywhere = !product.colors.some((c) => colorHasStock(c.name));
 
   function chooseColor(name) {
     setColor(name);
+    setCartNote("");
     // Keep the size only if it's still in stock in the new color
     const left = size ? stockOf(size, name) : 0;
     if (size && left === 0) setSize(null);
@@ -42,6 +53,7 @@ export default function ProductOptions({ product }) {
   function chooseSize(next) {
     setSize(next);
     setSizeError(false);
+    setCartNote("");
     setQuantity((q) => Math.max(1, Math.min(q, stockOf(next, color))));
   }
 
@@ -50,15 +62,18 @@ export default function ProductOptions({ product }) {
       setSizeError(true);
       return;
     }
-    // Placeholder until the cart step
-    console.log("Add to cart:", {
-      productId: product.id,
-      slug: product.slug,
-      name: product.name,
-      color,
-      size,
-      quantity,
-    });
+    if (canAdd === 0) {
+      setCartNote(`All ${Math.min(stock, MAX_LINE_QUANTITY)} available are already in your cart.`);
+      return;
+    }
+
+    const adding = Math.min(quantity, canAdd);
+    addItem({ productId: product.id, size, color, quantity: adding });
+    setCartNote(
+      adding < quantity ? `Only ${adding} more could be added (stock limit).` : ""
+    );
+    setQuantity(1);
+    openCart();
   }
 
   return (
@@ -190,6 +205,12 @@ export default function ProductOptions({ product }) {
       >
         {soldOutEverywhere || !colorHasStock(color) ? "Sold out" : "Add to cart"}
       </motion.button>
+
+      {(cartNote || inCart > 0) && (
+        <p className="-mt-4 text-xs text-neutral-500" aria-live="polite">
+          {cartNote || `${inCart} of this size and color already in your cart.`}
+        </p>
+      )}
     </div>
   );
 }

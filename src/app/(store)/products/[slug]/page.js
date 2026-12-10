@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import ProductCard from "@/components/product/ProductCard";
 import ProductGallery from "@/components/product/ProductGallery";
 import ProductOptions from "@/components/product/ProductOptions";
@@ -99,8 +99,19 @@ async function ProductContent({ params }) {
   return (
     <div className="pb-24">
       <div className="container-drave">
-        {/* Breadcrumb */}
-        <nav aria-label="Breadcrumb" className="py-6">
+        {/* Phones: a simple back link (the full breadcrumb is too long to fit) */}
+        <div className="py-5 md:hidden">
+          <Link
+            href="/shop"
+            className="-ml-1 inline-flex items-center gap-1.5 p-1 text-[11px] font-medium uppercase tracking-[0.2em] text-ink transition-opacity hover:opacity-60"
+          >
+            <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
+            Back to shop
+          </Link>
+        </div>
+
+        {/* Tablet and desktop: breadcrumb */}
+        <nav aria-label="Breadcrumb" className="hidden py-6 md:block">
           <ol className="flex flex-wrap items-center gap-1.5 text-[10px] uppercase tracking-[0.2em] text-neutral-400">
             <li>
               <Link href="/shop" className="hover:text-ink">

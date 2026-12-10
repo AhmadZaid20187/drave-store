@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
 import { Menu, Search, ShoppingBag, User } from "lucide-react";
+import { useCart } from "@/context/CartContext";
 import MobileMenu from "./MobileMenu";
 
 // Navbar: fixed header with the announcement bar on top.
@@ -17,9 +18,6 @@ const NAV_LINKS = [
   { label: "Collections", href: "/collections" },
   { label: "About", href: "/about" },
 ];
-
-// Placeholder until the cart step adds real cart state
-const CART_COUNT = 0;
 
 // Reads window.scrollY without setState-in-effect, and is false on the server
 function subscribeToScroll(callback) {
@@ -43,6 +41,7 @@ export default function Navbar({ announcement }) {
   const shouldReduce = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+  const { itemCount, openCart } = useCart();
 
   const isHome = pathname === "/";
   const isTransparent = isHome && !isScrolled;
@@ -137,20 +136,25 @@ export default function Navbar({ announcement }) {
                 <User className="h-5 w-5" strokeWidth={1.5} />
               </Link>
 
-              {/* Opens the cart drawer in the cart step */}
+              {/* Opens the cart drawer; the badge shows the number of items */}
               <button
                 type="button"
-                aria-label={`Cart, ${CART_COUNT} items`}
+                onClick={openCart}
+                aria-label={`Cart, ${itemCount} ${itemCount === 1 ? "item" : "items"}`}
                 className={`${iconButton} relative`}
               >
                 <ShoppingBag className="h-5 w-5" strokeWidth={1.5} />
-                <span
-                  className={`absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-medium transition-colors duration-300 ${
+                <motion.span
+                  key={itemCount}
+                  initial={shouldReduce || itemCount === 0 ? false : { scale: 1.5 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: "spring", stiffness: 500, damping: 20 }}
+                  className={`absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full px-0.5 text-[9px] font-medium transition-colors duration-300 ${
                     isTransparent ? "bg-bone text-ink" : "bg-ink text-white"
                   }`}
                 >
-                  {CART_COUNT}
-                </span>
+                  {itemCount > 99 ? "99+" : itemCount}
+                </motion.span>
               </button>
 
               <button
@@ -174,7 +178,8 @@ export default function Navbar({ announcement }) {
         isOpen={menuOpen}
         onClose={closeMenu}
         links={NAV_LINKS}
-        cartCount={CART_COUNT}
+        cartCount={itemCount}
+        onOpenCart={openCart}
       />
     </>
   );

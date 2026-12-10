@@ -9,14 +9,15 @@
 - Step 4b: real homepage. Hero slider, benefits row, bestsellers from MongoDB (server component, cached), promo banners with marquee. Design check page removed
 - Step 4c: shop page (/shop). Search, category buttons and sort, all kept in the URL; skeleton loading; empty state with Clear filters
 - Step 4d: product page (/products/[slug]). 4-photo gallery (left column on desktop, row below on phones, swipe, clip-path wipe, hover zoom), color/size/quantity with per-variant stock, details accordion, "You May Also Like", styled not-found page
+- Step 5: cart. CartContext saved in localStorage, /api/cart returns live name, image, price and stock, spring cart drawer, /cart page, navbar badge, Add to cart wired. Phones get a "Back to shop" link on product pages
 
 ## Now
 
-- Step 5: cart (drawer, cart state)
+- Step 6: auth and roles (Better Auth, customer/admin)
 
 ## Next
 
-- Auth and roles, then checkout and orders
+- Step 7: checkout and orders (COD), then the admin dashboard
 
 ## Files
 
@@ -32,6 +33,11 @@
 - src/app/(store)/products/[slug]/page.js, loading.js (exports ProductSkeleton), not-found.js
 - src/components/product/ProductGallery.js, ProductOptions.js
 - src/components/ui/Accordion.js
+- src/context/CartContext.js: CartProvider, useCart(), useHasMounted()
+- src/lib/cart.js: lineKey(), isValidCartItem(), cleanCartItems(), MAX_LINE_QUANTITY (20), MAX_CART_LINES (50)
+- src/app/api/cart/route.js: POST { items } -> live lines + subtotal
+- src/components/cart/CartDrawer.js, CartLine.js, CartView.js, useCartDetails.js
+- src/app/(store)/cart/page.js
 - src/app/(store)/shop/page.js, loading.js
 - src/components/product/ShopFilters.js
 - src/models/product.js, order.js, user-profile.js, shared.js
@@ -72,6 +78,11 @@
 - Stock is per size + color. Sold-out sizes are crossed out and disabled, "Only X left" at 5 or fewer, quantity capped at stock. Add to cart only logs the choice until Step 5
 - "You May Also Like" shows the same category first, then fills up to 4 with other products
 - Every seed product gets 4 photos: its own first, then other sample photos to fill the gallery
+- The browser cart stores only { productId, size, color, quantity } under localStorage "drave-cart". Name, image, price and stock always come from POST /api/cart (never cached). Saved data is cleaned on load (bad ids dropped, duplicates merged, extra fields ignored)
+- Cart is read with useSyncExternalStore: empty on the server and first render, so no hydration error; other tabs sync through the storage event
+- Add to cart counts what is already in the cart and never adds past stock. Lines over stock or unavailable show a red warning, and Checkout is disabled until they are fixed
+- Shipping is not calculated in the cart ("at checkout"); the fee is decided in Step 7
+- Product page on phones shows "Back to shop" instead of the breadcrumb
 
 ## Problems
 

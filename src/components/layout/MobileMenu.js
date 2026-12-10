@@ -9,10 +9,11 @@ import { Search, ShoppingBag, User, X } from "lucide-react";
 // MobileMenu: dark panel that slides in from the right on small screens.
 // With reduced motion it fades in instead of sliding, and links don't stagger.
 // Closes on the X button, the backdrop, the Escape key or any link.
+// The Cart button closes the menu and opens the cart drawer.
 
 const EASE = [0.25, 0.46, 0.45, 0.94];
 
-export default function MobileMenu({ isOpen, onClose, links, cartCount = 0 }) {
+export default function MobileMenu({ isOpen, onClose, links, cartCount = 0, onOpenCart }) {
   const shouldReduce = useReducedMotion();
   const closeButtonRef = useRef(null);
 
@@ -124,10 +125,17 @@ export default function MobileMenu({ isOpen, onClose, links, cartCount = 0 }) {
                   <Search className="h-4 w-4" strokeWidth={1.5} />
                   Search
                 </Link>
-                <span className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenCart?.();
+                  }}
+                  className="flex items-center gap-2 uppercase tracking-[0.2em] hover:text-white"
+                >
                   <ShoppingBag className="h-4 w-4" strokeWidth={1.5} />
                   Cart ({cartCount})
-                </span>
+                </button>
               </motion.div>
             </div>
           </motion.div>

@@ -1,16 +1,20 @@
+import CartDrawer from "@/components/cart/CartDrawer";
 import AnnouncementBar from "@/components/layout/AnnouncementBar";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
+import { CartProvider } from "@/context/CartContext";
 
 // Store shell: announcement bar + navbar on top, then the page, then the footer.
 // The announcement bar is passed into the Navbar so both sit in one fixed header
 // and the bar can collapse on scroll.
+// CartProvider gives every store page the cart; the drawer sits on top of all.
 export default function StoreLayout({ children }) {
   return (
-    <>
+    <CartProvider>
       <Navbar announcement={<AnnouncementBar />} />
       <main className="min-h-[60vh]">{children}</main>
       <Footer />
-    </>
+      <CartDrawer />
+    </CartProvider>
   );
 }
