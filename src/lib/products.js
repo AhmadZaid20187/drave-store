@@ -88,3 +88,73 @@ export async function getShopCategories() {
   const used = await db.collection(PRODUCTS).distinct("category", { isActive: true });
   return CATEGORIES.filter((category) => used.includes(category));
 }
+
+// Slugs of all active products, for generateStaticParams on /products/[slug]
+export async function getActiveProductSlugs() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("products");
+
+  const db = await getDb();
+  const products = await db
+    .collection(PRODUCTS)
+    .find({ isActive: true }, { projection: { slug: 1 } })
+    .toArray();
+
+  return products.map((p) => p.slug);
+}
+
+// One active product with everything the product page needs, or null
+export async function getProductBySlug(slug) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("products");
+
+  if (typeof slug !== "string" || !/^[a-z0-9-]{1,100}$/.test(slug)) return null;
+
+  const db = await getDb();
+  const p = await db.collection(PRODUCTS).findOne({ slug, isActive: true });
+  if (!p) return null;
+
+  return {
+    id: p._id.toString(),
+    slug: p.slug,
+    name: p.name,
+    description: p.description,
+    category: p.category,
+    price: p.price,
+    compareAtPrice: p.compareAtPrice ?? null,
+    images: p.images,
+    colors: p.colors,
+    sizes: p.sizes,
+    variants: p.variants.map(({ size, color, stock }) => ({ size, color, stock })),
+  };
+}
+
+// Up to `limit` other products: same category first, then the newest others
+export async function getRelatedProducts(category, excludeSlug, limit = 4) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("products");
+
+  const db = await getDb();
+  const collection = db.collection(PRODUCTS);
+  const base = { isActive: true, slug: { $ne: excludeSlug } };
+
+  const sameCategory = await collection
+    .find({ ...base, category }, { projection: CARD_FIELDS })
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .toArray();
+
+  let others = [];
+  if (sameCategory.length < limit) {
+    others = await collection
+      .find({ ...base, category: { $ne: category } }, { projection: CARD_FIELDS })
+      .sort({ isBestseller: -1, createdAt: -1 })
+      .limit(limit - sameCategory.length)
+      .toArray();
+  }
+
+  return [...sameCategory, ...others].map(toCardProduct);
+}

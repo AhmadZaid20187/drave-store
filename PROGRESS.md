@@ -8,14 +8,15 @@
 - Step 4a: storefront layout shell. Fixed header (announcement bar + navbar, transparent on the homepage until scroll), slide-in mobile menu, dark grain footer with newsletter UI
 - Step 4b: real homepage. Hero slider, benefits row, bestsellers from MongoDB (server component, cached), promo banners with marquee. Design check page removed
 - Step 4c: shop page (/shop). Search, category buttons and sort, all kept in the URL; skeleton loading; empty state with Clear filters
+- Step 4d: product page (/products/[slug]). 4-photo gallery (left column on desktop, row below on phones, swipe, clip-path wipe, hover zoom), color/size/quantity with per-variant stock, details accordion, "You May Also Like", styled not-found page
 
 ## Now
 
-- Step 4d: product page (/products/[slug]) with images, size, color and stock
+- Step 5: cart (drawer, cart state)
 
 ## Next
 
-- Cart (drawer, cart state), then auth and roles
+- Auth and roles, then checkout and orders
 
 ## Files
 
@@ -27,7 +28,10 @@
 - src/lib/db.js: getDb() returns the "drave" database, getClient() for Better Auth and scripts
 - src/lib/constants.js: categories, sizes, order/payment statuses, roles
 - src/lib/format.js: formatPrice() -> "৳2,290", formatCategory() -> "T-Shirts"
-- src/lib/products.js: parseShopFilters(), getShopProducts(), getShopCategories() (cached, tag "products")
+- src/lib/products.js: parseShopFilters(), getShopProducts(), getShopCategories(), getActiveProductSlugs(), getProductBySlug(), getRelatedProducts() (all cached, tag "products")
+- src/app/(store)/products/[slug]/page.js, loading.js (exports ProductSkeleton), not-found.js
+- src/components/product/ProductGallery.js, ProductOptions.js
+- src/components/ui/Accordion.js
 - src/app/(store)/shop/page.js, loading.js
 - src/components/product/ShopFilters.js
 - src/models/product.js, order.js, user-profile.js, shared.js
@@ -63,6 +67,11 @@
 - /shop reads searchParams inside <Suspense> (Cache Components rule), so the header and skeleton are static and the list streams in
 - Category buttons only show categories that have active products
 - Logo images use sizes="120px" so next/image doesn't fetch a 1920px file for a 57px logo
+- Product pages are prerendered with generateStaticParams (active slugs; a "placeholder" slug when there are none, because Cache Components needs at least one). params is read inside <Suspense> so clicks from the shop show the skeleton at once
+- Unknown or inactive slugs call notFound(). Slugs are checked against /^[a-z0-9-]{1,100}$/ before querying
+- Stock is per size + color. Sold-out sizes are crossed out and disabled, "Only X left" at 5 or fewer, quantity capped at stock. Add to cart only logs the choice until Step 5
+- "You May Also Like" shows the same category first, then fills up to 4 with other products
+- Every seed product gets 4 photos: its own first, then other sample photos to fill the gallery
 
 ## Problems
 
@@ -74,7 +83,10 @@
 - Node prints a MODULE_TYPELESS_PACKAGE_JSON warning when running scripts/seed.js; harmless
 - Only t-shirt photos exist, so other sample products reuse them until real photos are added
 - .grain sets position: relative, so it overrides absolute/fixed. Put it on an inner element (fixed in MobileMenu)
-- After re-seeding, the built site's homepage can take up to an hour to show changes (cache); restart npm run dev in development
+- After re-seeding or editing MongoDB by hand, cached pages show old data. In development: stop npm run dev, delete .next, start again. Built site: up to an hour. The admin dashboard will fix this with updateTag("products")
+- Accordion "Fabric & Care" and "Delivery & Returns" text is generic and the same for every product; replace with real details
+- metadataBase is not set, so share images point at localhost; set the real domain at the deploy step
+- Sold-out sizes are untested in the browser, because no sample variant has 0 stock
 - next build needs MONGODB_URI, because the homepage is prerendered from the database
 - "Easy Returns" text is generic ("Simple exchanges and returns"); replace with the real policy when there is one
 - Commit d7fd57d holds all of Steps 3 and 4a plus .claude/launch.json in one commit

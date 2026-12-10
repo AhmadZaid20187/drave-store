@@ -34,13 +34,23 @@ const IMAGES = {
 };
 
 const DEFAULT_SIZES = ["S", "M", "L", "XL", "XXL"];
+const GALLERY_SIZE = 4;
 
-// Builds one variant per size + color. XXL starts with low stock.
-function makeProduct({ colors, sizes = DEFAULT_SIZES, ...fields }) {
+// Fills a product's gallery up to 4 photos with the other sample photos,
+// keeping its own photos first (the first one is the card and share image).
+function fillGallery(images) {
+  const extras = Object.values(IMAGES).filter((src) => !images.includes(src));
+  return [...images, ...extras].slice(0, Math.max(GALLERY_SIZE, images.length));
+}
+
+// Builds one variant per size + color (XXL starts with low stock)
+// and gives every product a 4-photo gallery.
+function makeProduct({ colors, images, sizes = DEFAULT_SIZES, ...fields }) {
   return {
     isBestseller: false,
     isActive: true,
     ...fields,
+    images: fillGallery(images),
     colors,
     sizes,
     variants: colors.flatMap((color) =>
