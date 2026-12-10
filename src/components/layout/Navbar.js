@@ -13,7 +13,7 @@ import MobileMenu from "./MobileMenu";
 // everywhere else it is solid, and a spacer pushes the page below it.
 
 const NAV_LINKS = [
-  { label: "Shop", href: "/products" },
+  { label: "Shop", href: "/shop" },
   { label: "Collections", href: "/collections" },
   { label: "About", href: "/about" },
 ];
@@ -86,6 +86,7 @@ export default function Navbar({ announcement }) {
                   alt=""
                   width={759}
                   height={371}
+                  sizes="120px"
                   priority
                   className={`h-7 w-auto transition-opacity duration-300 md:h-8 ${
                     isTransparent ? "opacity-0" : "opacity-100"
@@ -96,6 +97,7 @@ export default function Navbar({ announcement }) {
                   alt=""
                   width={759}
                   height={371}
+                  sizes="120px"
                   priority
                   className={`absolute inset-0 h-7 w-auto transition-opacity duration-300 md:h-8 ${
                     isTransparent ? "opacity-100" : "opacity-0"
@@ -123,7 +125,7 @@ export default function Navbar({ announcement }) {
               className="flex items-center gap-4"
             >
               {/* Search page comes with the product list step */}
-              <Link href="/products" aria-label="Search products" className={iconButton}>
+              <Link href="/shop" aria-label="Search products" className={iconButton}>
                 <Search className="h-5 w-5" strokeWidth={1.5} />
               </Link>
 

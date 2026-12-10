@@ -13,12 +13,12 @@ const COLUMNS = [
   {
     title: "Shop",
     links: [
-      { label: "All Products", href: "/products" },
-      { label: "T-Shirts", href: "/products?category=t-shirts" },
-      { label: "Hoodies", href: "/products?category=hoodies" },
-      { label: "Jackets", href: "/products?category=jackets" },
-      { label: "Joggers", href: "/products?category=joggers" },
-      { label: "Accessories", href: "/products?category=accessories" },
+      { label: "All Products", href: "/shop" },
+      { label: "T-Shirts", href: "/shop?category=t-shirts" },
+      { label: "Hoodies", href: "/shop?category=hoodies" },
+      { label: "Jackets", href: "/shop?category=jackets" },
+      { label: "Joggers", href: "/shop?category=joggers" },
+      { label: "Accessories", href: "/shop?category=accessories" },
     ],
   },
   {
@@ -121,6 +121,7 @@ export default function Footer() {
                 alt=""
                 width={759}
                 height={371}
+                sizes="120px"
                 className="h-8 w-auto"
               />
             </Link>

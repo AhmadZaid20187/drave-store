@@ -5,9 +5,8 @@ offering services to small businesses. Read FEATURES.md and PROGRESS.md first.
 
 ## Stack
 
-- Next.js App Router, JavaScript only (no TypeScript). New files use .js,
-  components included. Older .jsx files (Hero, FeatureStrip, Reveal) get
-  renamed to .js when they are next changed
+- Next.js App Router, JavaScript only (no TypeScript). Files use .js,
+  components included. Reveal.jsx is the last .jsx file; rename it when next changed
 - MongoDB with the native driver (no Mongoose): getDb() in src/lib/db.js,
   plain JS models in src/models/, seeding in scripts/seed.js.
   Better Auth, Tailwind CSS v4, HeroUI
@@ -32,8 +31,12 @@ offering services to small businesses. Read FEATURES.md and PROGRESS.md first.
 - src/app/admin with its own layout and an admin role check
 - src/lib/db.js for MongoDB, separate from src/lib/auth.js
 - src/models/ for product, order, user-profile
-- Homepage parts go in src/components/home, shared layout parts in
-  src/components/layout, shared UI in src/components/ui
+- Homepage parts go in src/components/sections, product parts in
+  src/components/product, shared layout parts in src/components/layout,
+  shared UI in src/components/ui
+- Store URLs: product list /shop (?category=...), product page /products/[slug]
+- Server components read MongoDB with getDb() directly; cache reads with
+  "use cache" + cacheLife + cacheTag("products")
 
 ## Decisions (fixes from the old project)
 

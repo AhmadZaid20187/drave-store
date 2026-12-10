@@ -80,6 +80,7 @@ export default function MobileMenu({ isOpen, onClose, links, cartCount = 0 }) {
                     alt=""
                     width={759}
                     height={371}
+                    sizes="120px"
                     className="h-7 w-auto"
                   />
                 </Link>
@@ -119,7 +120,7 @@ export default function MobileMenu({ isOpen, onClose, links, cartCount = 0 }) {
                   <User className="h-4 w-4" strokeWidth={1.5} />
                   Account
                 </Link>
-                <Link href="/products" onClick={onClose} className="flex items-center gap-2 hover:text-white">
+                <Link href="/shop" onClick={onClose} className="flex items-center gap-2 hover:text-white">
                   <Search className="h-4 w-4" strokeWidth={1.5} />
                   Search
                 </Link>
