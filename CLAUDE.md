@@ -1,0 +1,59 @@
+# DRAVE v2: instructions for Claude
+
+Streetwear e-commerce site with an admin dashboard. Practice project before
+offering services to small businesses. Read FEATURES.md and PROGRESS.md first.
+
+## Stack
+
+- Next.js App Router, JavaScript only (no TypeScript). Components use .jsx;
+  route files (page.js, layout.js, route.js), lib and models use .js
+- MongoDB through Mongoose (cached connectDB() in src/lib/db.js), Better Auth,
+  Tailwind CSS v4, HeroUI
+- framer-motion, lucide-react
+
+## Design (keep the old DRAVE look)
+
+- Colors in globals.css @theme: ink #0A0A0A, bone #F4F1EA, cream #E9E3D8,
+  paper #FAF8F5, line #E5E5E5, grays #F5F5F5 to #171717
+- Light/cream pages with dark hero, footer and banners
+- Fonts: Inter (body), Playfair Display (headlines), loaded with next/font
+- Tiny uppercase labels with wide tracking (tracking-[0.2em], 10-11px)
+- Motion: Framer Motion with useReducedMotion, the shared Reveal component
+  (src/components/ui/Reveal.jsx), clip-path image reveals, staggered hero,
+  spring cart drawer, hover zoom about 1.04
+- Extras: .grain on dark sections, marquee strip for promo banners
+- Layout: .container-drave (max 1400px), fixed navbar and announcement bar
+
+## Structure
+
+- Route groups: src/app/(store) with navbar/footer/cart, src/app/(auth) with none
+- src/app/admin with its own layout and an admin role check
+- src/lib/db.js for MongoDB, separate from src/lib/auth.js
+- src/models/ for product, order, user-profile
+- Homepage parts go in src/components/home, shared layout parts in
+  src/components/layout, shared UI in src/components/ui
+
+## Decisions (fixes from the old project)
+
+- Products live in MongoDB with stock, not a hardcoded array
+- The server re-checks prices and stock at checkout. Never trust browser prices
+- No fake WELCOME10 discount. Coupons come later, as real coupons
+- Roles: customer and admin. Admin pages and APIs are protected
+- Email verification must not block sign-in until an email sender exists
+- Wishlist, reviews, coupons are "Later"
+
+## Build order
+
+setup and models, storefront, cart, auth and roles, checkout and orders,
+admin dashboard, payment (COD, then SSLCommerz or bKash test mode), deploy and README
+
+## How to work with me
+
+- One step at a time. Say which file path each file goes in, and briefly why
+- Give full files, not partial patches
+- Tell me how to test the change, and wait for me to confirm it works
+  before the next task
+- At the end of each step, update PROGRESS.md
+- Git: one commit per logical change, format type(scope): short description
+  (feat, fix, style, refactor, docs, chore). The message must say what changed
+- Remind me to run git status before git add . and never commit .env files
