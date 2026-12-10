@@ -1,16 +1,18 @@
-import { connectDB } from "@/lib/db";
-import Order from "@/models/Order";
-import Product from "@/models/Product";
+import { connection } from "next/server";
+import { getDb } from "@/lib/db";
+import { PRODUCTS } from "@/models/product";
 
+// GET /api/db-check: confirms the app can reach MongoDB.
+// Returns { ok: true, products: <count> } or a 500 without leaking details.
 export async function GET() {
-  try {
-    await connectDB();
-    const [products, orders] = await Promise.all([
-      Product.countDocuments(),
-      Order.countDocuments(),
-    ]);
+  // Run on every request instead of being prerendered at build time
+  await connection();
 
-    return Response.json({ ok: true, products, orders });
+  try {
+    const db = await getDb();
+    const products = await db.collection(PRODUCTS).countDocuments();
+
+    return Response.json({ ok: true, products });
   } catch (error) {
     console.error(error);
     return Response.json(

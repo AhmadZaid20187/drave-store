@@ -5,10 +5,12 @@ offering services to small businesses. Read FEATURES.md and PROGRESS.md first.
 
 ## Stack
 
-- Next.js App Router, JavaScript only (no TypeScript). Components use .jsx;
-  route files (page.js, layout.js, route.js), lib and models use .js
-- MongoDB through Mongoose (cached connectDB() in src/lib/db.js), Better Auth,
-  Tailwind CSS v4, HeroUI
+- Next.js App Router, JavaScript only (no TypeScript). New files use .js,
+  components included. Older .jsx files (Hero, FeatureStrip, Reveal) get
+  renamed to .js when they are next changed
+- MongoDB with the native driver (no Mongoose): getDb() in src/lib/db.js,
+  plain JS models in src/models/, seeding in scripts/seed.js.
+  Better Auth, Tailwind CSS v4, HeroUI
 - framer-motion, lucide-react
 
 ## Design (keep the old DRAVE look)
@@ -19,7 +21,7 @@ offering services to small businesses. Read FEATURES.md and PROGRESS.md first.
 - Fonts: Inter (body), Playfair Display (headlines), loaded with next/font
 - Tiny uppercase labels with wide tracking (tracking-[0.2em], 10-11px)
 - Motion: Framer Motion with useReducedMotion, the shared Reveal component
-  (src/components/ui/Reveal.jsx), clip-path image reveals, staggered hero,
+  (src/components/ui/Reveal.jsx, .js once renamed), clip-path image reveals, staggered hero,
   spring cart drawer, hover zoom about 1.04
 - Extras: .grain on dark sections, marquee strip for promo banners
 - Layout: .container-drave (max 1400px), fixed navbar and announcement bar
