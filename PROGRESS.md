@@ -11,14 +11,15 @@
 - Step 4d: product page (/products/[slug]). 4-photo gallery (left column on desktop, row below on phones, swipe, clip-path wipe, hover zoom), color/size/quantity with per-variant stock, details accordion, "You May Also Like", styled not-found page
 - Step 5: cart. CartContext saved in localStorage, /api/cart returns live name, image, price and stock, spring cart drawer, /cart page, navbar badge, Add to cart wired. Phones get a "Back to shop" link on product pages
 - Step 6: auth and roles. Better Auth (email + password) on the shared MongoClient, /signin and /signup split pages, role on the user (customer/admin), proxy.js cookie check, requireUser/requireAdmin in the /account and /admin layouts, navbar user menu, scripts/make-admin.js
+- Step 7: checkout with cash on delivery (/checkout, POST /api/orders, success page), stock taken in a MongoDB transaction, order numbers DRV-YYYYMMDD-NNNN, customer cancel (pending only, stock returned), account pages: overview, orders, order detail, addresses, profile, with loading skeletons
 
 ## Now
 
-- Step 7: checkout and orders (COD), account order history
+- Step 8: admin dashboard (products, orders, customers)
 
 ## Next
 
-- Admin dashboard (products, orders, customers), then payment
+- Payment (SSLCommerz or bKash test mode), then deploy and README
 
 ## Files
 
@@ -48,6 +49,14 @@
 - src/app/admin/layout.js, page.js (placeholder)
 - scripts/make-admin.js: `node --env-file=.env.local scripts/make-admin.js you@email.com [--remove]`
 - .env.example: MONGODB_URI, BETTER_AUTH_SECRET, BETTER_AUTH_URL
+- src/lib/shipping.js (fees), src/lib/address.js (districts, phone, parseAddress), src/lib/order-status.js (labels, badges, canCustomerCancel)
+- src/lib/orders.js: placeOrder, cancelUserOrder, getUserOrders, getUserOrder, getUserOrderByNumber, OrderError
+- src/lib/profile.js: getProfile, addAddress, updateAddress, deleteAddress, setDefaultAddress, updatePhone
+- src/app/api/orders/route.js (POST)
+- src/app/(store)/checkout/page.js, success/page.js
+- src/components/checkout/CheckoutForm.js, AddressFields.js
+- src/app/(store)/account/: layout, page, actions.js, orders/page, orders/[orderId]/page + not-found, addresses/page, profile/page, loading.js in each
+- src/components/account/AccountNav.js, OrderRow.js, OrderStatusBadge.js, CancelOrderButton.js, AddressBook.js, ProfileForm.js, AccountSkeletons.js
 - src/app/(store)/shop/page.js, loading.js
 - src/components/product/ShopFilters.js
 - src/models/product.js, order.js, user-profile.js, shared.js
@@ -101,6 +110,17 @@
 - Auth URLs are /signin and /signup (old links to /sign-in were changed)
 - Email verification is off until there is an email sender (comment in auth.js says where to turn it on)
 - .gitignore ignores .env* except .env.example
+- Checkout: the browser sends only cart lines, address, note, saveAddress and a requestId. The server reads prices from MongoDB, computes subtotal, fee and total, and ignores anything else
+- Stock is taken inside a transaction with updates that only match while stock >= quantity; one failing line cancels the whole order and the error names the item and what's left
+- One requestId per checkout attempt + unique index { userId, requestId }: double clicks and retries return the same order
+- Order numbers: DRV-YYYYMMDD-NNNN in Dhaka time, from a daily counter in the "counters" collection
+- Delivery: 60 BDT inside Dhaka district, 120 outside, free from a 5,000 BDT subtotal (matches the announcement bar). All in src/lib/shipping.js
+- Phone numbers are stored as 01XXXXXXXXX (+880 and spaces are cleaned up)
+- Customers can cancel only while an order is "pending"; cancelling returns the stock in a transaction
+- Order pages query by order id AND userId, so other people's orders show "Order not found"
+- Saved addresses live in userProfiles (max 10, one default, duplicates not saved). Email can't be changed yet (needs verification)
+- Placing or cancelling an order calls revalidateTag("products", "max") so product pages pick up the new stock
+- Account actions are server actions that check the session themselves; after a name change the client session is refetched so the navbar updates
 
 ## Problems
 

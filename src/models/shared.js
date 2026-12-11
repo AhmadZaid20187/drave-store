@@ -23,14 +23,15 @@ export function checkTimestamps(doc, errors) {
   if (!isDate(doc.updatedAt)) errors.push("updatedAt must be a Date");
 }
 
-// Used by orders (shipping address) and user profiles (saved addresses)
+// Used by orders (shipping address) and user profiles (saved addresses).
+// The full rules (phone format, district list) are in src/lib/address.js.
 export function checkAddress(address, label, errors) {
   if (!address || typeof address !== "object") {
     errors.push(`${label} is required`);
     return;
   }
 
-  for (const field of ["fullName", "phone", "address", "city"]) {
+  for (const field of ["fullName", "phone", "district", "area", "address"]) {
     if (!isNonEmptyString(address[field])) {
       errors.push(`${label}.${field} is required`);
     }

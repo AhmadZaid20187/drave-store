@@ -8,6 +8,7 @@ import {
 import {
   checkAddress,
   checkTimestamps,
+  isDate,
   isNonEmptyString,
   isNonNegativeInt,
   isPositiveInt,
@@ -16,22 +17,31 @@ import {
 // orders collection
 //
 // {
+//   orderNumber: "DRV-20261211-0042", readable, unique (date in Dhaka time + daily count)
 //   userId: "better-auth-user-id",
-//   items: [{ productId: ObjectId, name, price, size, color, quantity }],
-//                                   name and price are copied from the product
+//   customer: { name, email },       copied at checkout
+//   items: [{ productId: ObjectId, slug, name, image, price, size, color, quantity }],
+//                                   name, image and price are copied from the product
 //                                   on the server at checkout, never from the browser
-//   shippingAddress: { fullName, phone, address, city },
+//   shippingAddress: { fullName, phone, district, area, address },
+//   note: "Call before coming",     optional
 //   subtotal: 4580,                 BDT, sum of price * quantity
-//   shippingFee: 120,
+//   shippingFee: 120,               from src/lib/shipping.js
 //   total: 4700,                    subtotal + shippingFee
 //   paymentMethod: "cod",
 //   paymentStatus: "unpaid",        unpaid | paid | refunded
 //   status: "pending",              pending | confirmed | shipped | delivered | cancelled
+//   statusHistory: [{ status, at: Date }],
+//   requestId: "uuid",              one per checkout attempt, stops double orders
+//   cancelledAt: Date,              only when cancelled
 //   createdAt: Date,
 //   updatedAt: Date,
 // }
 
 export const ORDERS = "orders";
+export const COUNTERS = "counters"; // { _id: "order-20261211", seq: 42 }
+
+const ORDER_NUMBER = /^DRV-\d{8}-\d{4,}$/;
 
 // Returns a list of error messages. An empty list means the order is valid.
 export function validateOrder(order) {
@@ -41,7 +51,11 @@ export function validateOrder(order) {
     return ["Order must be an object"];
   }
 
+  if (!ORDER_NUMBER.test(order.orderNumber ?? "")) {
+    errors.push("orderNumber must look like DRV-20261211-0042");
+  }
   if (!isNonEmptyString(order.userId)) errors.push("userId is required");
+  if (!isNonEmptyString(order.customer?.email)) errors.push("customer.email is required");
 
   let itemsTotal = 0;
   if (!Array.isArray(order.items) || order.items.length === 0) {
@@ -52,6 +66,7 @@ export function validateOrder(order) {
         errors.push(`items[${i}].productId must be an ObjectId`);
       }
       if (!isNonEmptyString(item?.name)) errors.push(`items[${i}].name is required`);
+      if (!isNonEmptyString(item?.slug)) errors.push(`items[${i}].slug is required`);
       if (!isPositiveInt(item?.price)) {
         errors.push(`items[${i}].price must be a whole number of taka above 0`);
       }
@@ -95,6 +110,13 @@ export function validateOrder(order) {
     errors.push(`status must be one of: ${ORDER_STATUSES.join(", ")}`);
   }
 
+  if (
+    !Array.isArray(order.statusHistory) ||
+    order.statusHistory.some((h) => !ORDER_STATUSES.includes(h?.status) || !isDate(h?.at))
+  ) {
+    errors.push("statusHistory must be a list of { status, at }");
+  }
+
   checkTimestamps(order, errors);
 
   return errors;
@@ -106,5 +128,14 @@ export async function createOrderIndexes(db) {
     { key: { userId: 1, createdAt: -1 }, name: "user_orders" },
     // Admin: filter orders by status, newest first
     { key: { status: 1, createdAt: -1 }, name: "status_orders" },
+    // Look up by order number (success page, admin search)
+    { key: { orderNumber: 1 }, name: "orderNumber_unique", unique: true },
+    // The same checkout attempt can only create one order
+    {
+      key: { userId: 1, requestId: 1 },
+      name: "user_request_unique",
+      unique: true,
+      partialFilterExpression: { requestId: { $type: "string" } },
+    },
   ]);
 }
