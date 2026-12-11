@@ -29,3 +29,10 @@ export async function requireAdmin(returnTo = "/admin") {
   if (user.role !== "admin") redirect("/");
   return user;
 }
+
+// The signed-in admin, or null. For server actions and API routes, which
+// should answer with an error instead of redirecting.
+export async function getAdmin() {
+  const session = await getSession();
+  return session?.user?.role === "admin" ? session.user : null;
+}

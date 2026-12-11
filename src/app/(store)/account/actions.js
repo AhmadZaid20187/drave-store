@@ -102,7 +102,7 @@ export async function cancelOrderAction(orderId) {
   if (typeof orderId !== "string") return { error: "Order not found." };
 
   try {
-    await cancelUserOrder(user.id, orderId);
+    await cancelUserOrder(user, orderId);
   } catch (error) {
     if (error instanceof OrderError) return { error: error.message };
     console.error("Cancelling order failed:", error);

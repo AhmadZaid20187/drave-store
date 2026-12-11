@@ -31,9 +31,11 @@ import {
 //   paymentMethod: "cod",
 //   paymentStatus: "unpaid",        unpaid | paid | refunded
 //   status: "pending",              pending | confirmed | shipped | delivered | cancelled
-//   statusHistory: [{ status, at: Date }],
+//   statusHistory: [{ status, at: Date, by: { id, name, role } }],
+//                                   by = who changed it (the customer or an admin)
 //   requestId: "uuid",              one per checkout attempt, stops double orders
 //   cancelledAt: Date,              only when cancelled
+//   paidAt: Date,                   when the money came in (COD: marked delivered)
 //   createdAt: Date,
 //   updatedAt: Date,
 // }
@@ -112,9 +114,14 @@ export function validateOrder(order) {
 
   if (
     !Array.isArray(order.statusHistory) ||
-    order.statusHistory.some((h) => !ORDER_STATUSES.includes(h?.status) || !isDate(h?.at))
+    order.statusHistory.some(
+      (h) =>
+        !ORDER_STATUSES.includes(h?.status) ||
+        !isDate(h?.at) ||
+        (h.by != null && (!isNonEmptyString(h.by.id) || !["customer", "admin"].includes(h.by.role)))
+    )
   ) {
-    errors.push("statusHistory must be a list of { status, at }");
+    errors.push("statusHistory must be a list of { status, at, by }");
   }
 
   checkTimestamps(order, errors);

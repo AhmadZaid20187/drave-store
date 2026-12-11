@@ -31,7 +31,7 @@ function dhakaDate(date = new Date()) {
     .replaceAll("-", "");
 }
 
-function toPlainOrder(order) {
+export function toPlainOrder(order) {
   return {
     id: order._id.toString(),
     orderNumber: order.orderNumber,
@@ -45,10 +45,30 @@ function toPlainOrder(order) {
     paymentMethod: order.paymentMethod,
     paymentStatus: order.paymentStatus,
     status: order.status,
-    statusHistory: order.statusHistory ?? [],
+    statusHistory: (order.statusHistory ?? []).map((entry) => ({
+      status: entry.status,
+      at: entry.at,
+      by: entry.by ?? null,
+    })),
     createdAt: order.createdAt,
     cancelledAt: order.cancelledAt ?? null,
   };
+}
+
+// Who made a status change, saved in statusHistory: { id, name, role }
+export function actorOf(user, role) {
+  return { id: user.id, name: user.name, role };
+}
+
+// Puts the items of a cancelled order back in stock (inside a transaction)
+export async function restockItems(db, items, { session, now = new Date() }) {
+  for (const item of items) {
+    await db.collection(PRODUCTS).updateOne(
+      { _id: item.productId, "variants.size": item.size, "variants.color": item.color },
+      { $inc: { "variants.$[v].stock": item.quantity }, $set: { updatedAt: now } },
+      { arrayFilters: [{ "v.size": item.size, "v.color": item.color }], session }
+    );
+  }
 }
 
 // Places a cash-on-delivery order. Returns the plain order.
@@ -155,7 +175,7 @@ export async function placeOrder({ user, items, address, note, saveAddress, requ
         paymentMethod: "cod",
         paymentStatus: "unpaid",
         status: "pending",
-        statusHistory: [{ status: "pending", at: now }],
+        statusHistory: [{ status: "pending", at: now, by: actorOf(user, "customer") }],
         requestId,
         createdAt: now,
         updatedAt: now,
@@ -207,8 +227,8 @@ export async function placeOrder({ user, items, address, note, saveAddress, requ
   return toPlainOrder(order);
 }
 
-// Cancels a pending order and puts the stock back, in one transaction
-export async function cancelUserOrder(userId, orderId) {
+// A customer cancels their own pending order. The stock goes back, in one transaction.
+export async function cancelUserOrder(user, orderId) {
   if (!ObjectId.isValid(orderId)) throw new OrderError("Order not found.", { status: 404 });
 
   const client = await getClient();
@@ -219,10 +239,10 @@ export async function cancelUserOrder(userId, orderId) {
   try {
     await session.withTransaction(async () => {
       const order = await db.collection(ORDERS).findOneAndUpdate(
-        { _id: new ObjectId(orderId), userId, status: "pending" },
+        { _id: new ObjectId(orderId), userId: user.id, status: "pending" },
         {
           $set: { status: "cancelled", cancelledAt: now, updatedAt: now },
-          $push: { statusHistory: { status: "cancelled", at: now } },
+          $push: { statusHistory: { status: "cancelled", at: now, by: actorOf(user, "customer") } },
         },
         { returnDocument: "after", session }
       );
@@ -230,13 +250,7 @@ export async function cancelUserOrder(userId, orderId) {
         throw new OrderError("This order can no longer be cancelled.", { status: 409, code: "NOT_CANCELLABLE" });
       }
 
-      for (const item of order.items) {
-        await db.collection(PRODUCTS).updateOne(
-          { _id: item.productId, "variants.size": item.size, "variants.color": item.color },
-          { $inc: { "variants.$[v].stock": item.quantity }, $set: { updatedAt: now } },
-          { arrayFilters: [{ "v.size": item.size, "v.color": item.color }], session }
-        );
-      }
+      await restockItems(db, order.items, { session, now });
     });
   } finally {
     await session.endSession();

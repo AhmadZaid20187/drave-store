@@ -1,22 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
-import { formatPrice } from "@/lib/format";
+import { formatDate, formatPrice } from "@/lib/format";
 import OrderStatusBadge from "./OrderStatusBadge";
 
 // One order in a list: number, date, status, item thumbnails and total.
 // The whole row links to the order's detail page.
-
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "Asia/Dhaka",
-});
-
-export function formatOrderDate(date) {
-  return dateFormat.format(new Date(date));
-}
 
 export default function OrderRow({ order }) {
   const itemCount = order.items.reduce((sum, item) => sum + item.quantity, 0);
@@ -44,7 +33,7 @@ export default function OrderRow({ order }) {
             <OrderStatusBadge status={order.status} />
           </div>
           <p className="text-xs text-neutral-500">
-            {formatOrderDate(order.createdAt)} · {itemCount} {itemCount === 1 ? "item" : "items"}
+            {formatDate(order.createdAt)} · {itemCount} {itemCount === 1 ? "item" : "items"}
           </p>
         </div>
 

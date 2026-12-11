@@ -12,10 +12,11 @@
 - Step 5: cart. CartContext saved in localStorage, /api/cart returns live name, image, price and stock, spring cart drawer, /cart page, navbar badge, Add to cart wired. Phones get a "Back to shop" link on product pages
 - Step 6: auth and roles. Better Auth (email + password) on the shared MongoClient, /signin and /signup split pages, role on the user (customer/admin), proxy.js cookie check, requireUser/requireAdmin in the /account and /admin layouts, navbar user menu, scripts/make-admin.js
 - Step 7: checkout with cash on delivery (/checkout, POST /api/orders, success page), stock taken in a MongoDB transaction, order numbers DRV-YYYYMMDD-NNNN, customer cancel (pending only, stock returned), account pages: overview, orders, order detail, addresses, profile, with loading skeletons
+- Step 8a: admin dashboard layout (dark sidebar, phone drawer), overview (revenue, orders today, pending, customers, 30-day sales chart, latest orders, low stock), orders list (status filter, search by number or phone, 20 per page, filters in the URL), order detail with allowed status steps, cancel with restock, COD delivered = paid, status history timeline (admin and customer pages)
 
 ## Now
 
-- Step 8: admin dashboard (products, orders, customers)
+- Step 8b: admin products (add, edit, stock, images, hide) and customers
 
 ## Next
 
@@ -66,6 +67,15 @@
 - src/components/product/ProductCard.js
 - src/components/ui/Reveal.jsx
 - public/assets (logo, logo-white, hero images), public/images/products (sample product photos)
+
+## Files (admin, Step 8a)
+
+- src/app/admin/layout.js, page.js, loading.js
+- src/app/admin/orders/page.js, loading.js, actions.js, [orderId]/page.js, loading.js, not-found.js
+- src/lib/admin-orders.js: getDashboardStats, parseOrderFilters, getAdminOrders, getAdminOrder, updateOrderStatus
+- src/components/admin/AdminSidebar.js, StatCard.js, StatusBadge.js, SalesChart.js, OrdersTable.js, OrderFilters.js, Pagination.js, StatusUpdater.js, AdminSkeletons.js
+- src/components/ui/OrderTimeline.js (admin and customer order pages)
+- src/lib/session.js getAdmin() (no redirect, for server actions); src/lib/format.js formatDate, formatDateTime
 
 ## Decisions
 
@@ -121,6 +131,14 @@
 - Saved addresses live in userProfiles (max 10, one default, duplicates not saved). Email can't be changed yet (needs verification)
 - Placing or cancelling an order calls revalidateTag("products", "max") so product pages pick up the new stock
 - Account actions are server actions that check the session themselves; after a name change the client session is refetched so the navbar updates
+- Every admin page calls requireAdmin() and every admin server action calls getAdmin() itself; the layout check and hidden links are not the protection
+- Admin status steps live in ADMIN_TRANSITIONS (src/lib/order-status.js): pending -> confirmed -> shipped -> delivered, cancel from pending or confirmed. The server re-checks them
+- A status change only applies if the order is still in the status the admin saw; otherwise "changed by someone else" and the page refreshes
+- Cancelling (customer or admin) uses restockItems() in the same transaction. COD marked delivered sets paymentStatus "paid" and paidAt
+- statusHistory entries are { status, at, by: { id, name, role } }. Customers see "by you" / "by DRAVE", never staff names
+- Dashboard numbers come from MongoDB aggregations ($facet on orders, $unwind on variants); revenue leaves out cancelled orders; days are Dhaka time. Admin data is not cached
+- Low stock means 5 or less per size/color (LOW_STOCK_LIMIT)
+- HeroUI is not used yet: its stylesheet is global and would change store styles. Plan: bring it in for admin forms, scoped to /admin
 
 ## Problems
 

@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import CancelOrderButton from "@/components/account/CancelOrderButton";
 import OrderStatusBadge from "@/components/account/OrderStatusBadge";
-import { formatOrderDate } from "@/components/account/OrderRow";
-import { formatPrice } from "@/lib/format";
+import OrderTimeline from "@/components/ui/OrderTimeline";
+import { formatDate, formatPrice } from "@/lib/format";
 import { getUserOrder } from "@/lib/orders";
 import { PAYMENT_LABELS, STATUS_LABELS, STATUS_STEPS, canCustomerCancel } from "@/lib/order-status";
 import { requireUser } from "@/lib/session";
@@ -23,7 +23,7 @@ function OrderProgress({ order }) {
     return (
       <p className="flex items-center gap-3 text-sm text-red-700">
         <span className="h-2.5 w-2.5 rounded-full bg-red-600" />
-        Cancelled{order.cancelledAt ? ` on ${formatOrderDate(order.cancelledAt)}` : ""}
+        Cancelled{order.cancelledAt ? ` on ${formatDate(order.cancelledAt)}` : ""}
       </p>
     );
   }
@@ -69,7 +69,7 @@ export default async function AccountOrderPage({ params }) {
       <header className="mb-10 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="mb-3 text-[11px] uppercase tracking-[0.3em] text-neutral-400">
-            Placed {formatOrderDate(order.createdAt)}
+            Placed {formatDate(order.createdAt)}
           </p>
           <h1 className="flex flex-wrap items-center gap-4 font-serif text-3xl font-medium text-ink md:text-4xl">
             {order.orderNumber}
@@ -86,6 +86,12 @@ export default async function AccountOrderPage({ params }) {
           <p className="mt-4 text-xs text-neutral-500">
             You can cancel until we confirm the order.
           </p>
+        )}
+        {order.statusHistory.length > 0 && (
+          <div className="mt-6 border-t border-line pt-6">
+            <h3 className={label}>History</h3>
+            <OrderTimeline history={order.statusHistory} />
+          </div>
         )}
       </section>
 
