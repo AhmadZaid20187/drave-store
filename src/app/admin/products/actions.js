@@ -9,13 +9,14 @@ import { getAdmin } from "@/lib/session";
 
 const NOT_ADMIN = { error: "Only admins can change products. Please sign in again." };
 
-// The store shows products on the homepage, /shop and each product page.
+// The store shows products on the homepage, /shop, collections and each product page.
 // updateTag expires every cached product read at once; revalidatePath
 // re-renders those pages too.
 function refreshStore(...slugs) {
   updateTag("products");
   revalidatePath("/");
   revalidatePath("/shop");
+  revalidatePath("/collections", "layout"); // collections list and every collection page
   for (const slug of new Set(slugs.filter(Boolean))) revalidatePath(`/products/${slug}`);
   revalidatePath("/admin", "layout");
 }

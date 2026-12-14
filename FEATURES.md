@@ -2,8 +2,10 @@
 
 ## Customer
 
-- Home: hero, bestsellers, promo banners
+- Home: hero, new arrivals, bestsellers, featured collections, promo banners
 - Product list with search and category filter
+- Collections: list and one page per collection
+- About page
 - Product page: images, size, color, stock
 - Cart drawer
 - Sign up and sign in
@@ -19,6 +21,7 @@
 - Update order status
 - Customer list
 - Edit the homepage hero slides
+- Collections: create, edit, reorder products, show/hide, feature on the homepage, delete
 
 ## Super admin
 

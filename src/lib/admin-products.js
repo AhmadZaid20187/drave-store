@@ -5,6 +5,7 @@ import { CATEGORIES, SIZES } from "@/lib/constants";
 import { isAllowedImageUrl } from "@/lib/image-hosts";
 import { LOW_STOCK_LIMIT } from "@/lib/admin-orders";
 import { slugify } from "@/lib/slug";
+import { COLLECTIONS } from "@/models/collection";
 import { ORDERS } from "@/models/order";
 import { PRODUCTS, productErrorFields, validateProduct } from "@/models/product";
 
@@ -290,5 +291,7 @@ export async function deleteOrHideProduct(id) {
   }
 
   await db.collection(PRODUCTS).deleteOne({ _id });
+  // Take it out of any collection too (collections themselves stay)
+  await db.collection(COLLECTIONS).updateMany({ productIds: _id }, { $pull: { productIds: _id }, $set: { updatedAt: new Date() } });
   return { deleted: true, slug: product.slug };
 }

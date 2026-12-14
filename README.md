@@ -12,7 +12,9 @@ an admin dashboard. Built with Next.js and MongoDB, ready to deploy on Vercel.
 
 **Customers can**
 
-- Browse the homepage: a full-screen campaign slider, New Arrivals and Bestsellers
+- Browse the homepage: a full-screen campaign slider, New Arrivals, Bestsellers
+  and featured collections
+- Explore curated collections, and read the brand story on the About page
 - Search and filter the shop by category, and sort by newest or price
 - Open a product, see every photo, pick a color and size, and see live stock
   ("Only 2 left", sold-out sizes crossed out)
@@ -32,6 +34,8 @@ an admin dashboard. Built with Next.js and MongoDB, ready to deploy on Vercel.
   mark them as New Arrival or Bestseller, or hide them from the shop
 - See every customer with their order count and total spent
 - Change the homepage slider (photos, headlines and text) without a developer
+- Build collections: pick and order products, set a banner, show or hide them,
+  and feature them on the homepage
 
 **The owner account (super admin) can also**
 
@@ -93,7 +97,7 @@ src/
                   admin, auth, layout, ui
   lib/            database, auth, orders, products, email, WhatsApp, formatting
   models/         plain JS models: validation and indexes per collection
-scripts/          seed.js (sample products), make-superadmin.js
+scripts/          seed.js (sample products and collections), make-superadmin.js
 ```
 
 `FEATURES.md` lists the features, `PROGRESS.md` the build log and the reasons

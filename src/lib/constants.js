@@ -39,3 +39,7 @@ export const ASSIGNABLE_ROLES = ["customer", "admin"];
 export function isAdminRole(role) {
   return ADMIN_ROLES.includes(role);
 }
+
+// Collections: limits shared by the model (server) and the admin form (browser)
+export const MAX_COLLECTION_PRODUCTS = 48;
+export const COLLECTION_LIMITS = { name: 60, description: 600 };

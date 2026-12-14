@@ -20,6 +20,8 @@
 - Step 9: WhatsApp ordering next to cash on delivery. "Order on WhatsApp" on product pages (after size and color), "Confirm on WhatsApp" on the checkout success page and on pending orders, floating chat button on store pages. The "Pay online, coming soon" placeholder was removed; SSLCommerz/bKash moved to Later
 - Step 10a: deploy prep. Clean build and lint (no warnings), "type": "module" in package.json, unused packages removed (mongoose, motion, react-icons), /api/db-check limited to development or admins, .env.example documents every variable, site URL + auth trustedOrigins for localhost, the live URL and Vercel previews, metadataBase + canonicals + share image, sitemap.xml and robots.txt, DRAVE-style site-wide 404 and error pages, README for clients and developers
 - Step 8c: super admin. Roles customer / admin / superadmin; scripts/make-superadmin.js (only way to make one; make-admin.js removed); /admin/users for super admins (search, role and status filters, Make/Remove admin, Block/Unblock with a confirm modal); blocked accounts can't sign in; every change ends the user's sessions and is saved in the activity log shown on the page
+- Collections: collections in MongoDB (ordered product list, banner, active/featured, position). /collections (dark grain banner cards, clip-path reveal, product counts), /collections/[slug] (banner hero, description, active products in the admin's order, not-found, metadata), featured collections on the homepage under Bestsellers, /admin/collections (list with Active/Featured switches, create/edit form with product search and reorder, delete with a confirm modal; products are never deleted), 2 sample collections in the seed
+- About page (/about): dark grain hero, brand story with a clip-path photo, values row, stats row (placeholder numbers), Shop + WhatsApp CTA. All text in one ABOUT object at the top of the file
 
 ## Now
 
@@ -110,6 +112,18 @@
 - src/app/admin/users/page.js, actions.js, loading.js
 - src/components/admin/UserActions.js, ConfirmDialog.js (reusable confirm modal)
 - scripts/make-superadmin.js: `node --env-file=.env.local scripts/make-superadmin.js you@email.com [--remove]`
+
+## Files (Collections and About)
+
+- src/models/collection.js: validateCollection(), collectionErrorFields(), createCollectionIndexes() (slug unique). Limits in src/lib/constants.js so the admin form can use them in the browser
+- src/lib/collections.js: store reads, cached with tags "collections" and "products" (getActiveCollections, getFeaturedCollections, getCollectionBySlug, getActiveCollectionSlugs)
+- src/lib/admin-collections.js: admin list, read, product picker search, save (slug check, conflict check on updatedAt), flags, delete
+- src/app/admin/collections/: page, new, [id]/edit, actions.js (getAdmin() in every action, updateTag("collections") + revalidatePath)
+- src/components/admin/: CollectionForm, CollectionsTable, CollectionToggle, DeleteCollectionButton
+- src/components/collections/CollectionCard.js, src/components/sections/FeaturedCollections.js
+- src/app/(store)/collections/ (page, loading, [slug]/page, loading, not-found)
+- src/app/(store)/about/page.js, src/components/ui/ImageReveal.js (clip-path photo reveal)
+- Also changed: products.js exports toCardProduct/CARD_FIELDS; deleting a product removes it from collections; product saves refresh collection pages; sitemap lists /collections, each active collection and /about; admin sidebar has Collections
 
 ## Files (Step 10a, deploy prep)
 
@@ -211,10 +225,14 @@
 - Blocking: "blocked" on the Better Auth user (input: false). A session.create.before hook throws ACCOUNT_BLOCKED, so sign-in fails with a clear message; their sessions are deleted at block time
 - Activity log copies names and emails, so it still reads right after accounts change; entries are never edited
 - Customers page stays read-only and lists everyone who isn't admin or superadmin
-- One site URL helper (src/lib/site-url.js): BETTER_AUTH_URL, else Vercel's production URL, else localhost. On Vercel a localhost BETTER_AUTH_URL is ignored (copied from .env.local by mistake), and Vercel's production URL is always a trusted origin too. Nothing else in the code hardcodes a URL Better Auth gets it as baseURL; trustedOrigins add Vercel preview URLs and, in development only, localhost:3000 (so a live BETTER_AUTH_URL locally no longer blocks sign-in)
+- One site URL helper (src/lib/site-url.js): BETTER_AUTH_URL, else Vercel's production URL, else localhost. On Vercel a localhost BETTER_AUTH_URL is ignored (copied from .env.local by mistake), and Vercel's production URL is always a trusted origin too. Nothing else in the code hardcodes a URL. Better Auth gets it as baseURL; trustedOrigins add Vercel preview URLs and, in development only, localhost:3000 (so a live BETTER_AUTH_URL locally no longer blocks sign-in)
 - robots.txt blocks /admin, /account, /checkout, /api, /cart and the auth pages. The sitemap has /, /shop and active products only; category filters are left out because /shop is their canonical
 - The site-wide 404 and error pages are dark full-screen panels without the navbar (they sit outside the store layout). Product and order 404s keep their in-store versions
 - The error page shows only a reference (digest), never error details
+- Collections keep productIds in display order. The store only shows active products, so hiding a product hides it in every collection too; the admin list shows "N hidden in store"
+- With an odd number of collections the first card is wide, so rows stay full (same on the homepage, which shows the first 3 featured by position)
+- The seed adds sample collections only when missing ($setOnInsert), so re-seeding never undoes admin edits to collections
+- About page stats are placeholders; edit ABOUT.stats in src/app/(store)/about/page.js before launch
 - The dev-only email print in src/lib/email.js is the one console.log left in app code, on purpose (it is how reset links work without an email sender)
 
 ## Problems

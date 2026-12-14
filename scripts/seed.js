@@ -1,4 +1,5 @@
-// Seeds sample products and creates the indexes for every collection.
+// Seeds sample products and collections, and creates the indexes for every
+// MongoDB collection.
 // Runs from your machine only, so nobody can trigger it on the live site.
 //
 //   node --env-file=.env.local scripts/seed.js
@@ -14,6 +15,7 @@ import {
   validateProduct,
 } from "../src/models/product.js";
 import { createActivityLogIndexes } from "../src/models/activity-log.js";
+import { COLLECTIONS, createCollectionIndexes, validateCollection } from "../src/models/collection.js";
 import { createUserProfileIndexes } from "../src/models/user-profile.js";
 
 const COLORS = {
@@ -151,6 +153,58 @@ const SAMPLE_PRODUCTS = [
   }),
 ];
 
+// Sample collections: products are listed by slug and turned into ids below.
+// Inserted only when missing, so re-running the seed never overwrites what an
+// admin changed in /admin/collections.
+const SAMPLE_COLLECTIONS = [
+  {
+    name: "Essentials",
+    slug: "essentials",
+    description:
+      "The foundation of the DRAVE wardrobe. Heavyweight basics in black, white and stone, cut to be worn every day and built to last.",
+    bannerImage: "/assets/hero/hero-2.jpg",
+    productSlugs: ["signature-oversize-tee", "essential-longsleeve", "minimal-hoodie", "premium-joggers"],
+    isFeatured: true,
+    sortOrder: 0,
+  },
+  {
+    name: "DRAVE Black",
+    slug: "drave-black",
+    description:
+      "Monochrome, precise, nothing extra. Outerwear and layers in deep black for the colder months.",
+    bannerImage: "/assets/hero/hero-5.jpg",
+    productSlugs: ["drave-black-zip-hoodie", "utility-jacket", "structured-cargo-pant", "drave-cap"],
+    isFeatured: true,
+    sortOrder: 1,
+  },
+];
+
+async function seedCollections(db, now) {
+  const products = await db
+    .collection(PRODUCTS)
+    .find({}, { projection: { slug: 1 } })
+    .toArray();
+  const idBySlug = new Map(products.map((p) => [p.slug, p._id]));
+
+  const docs = SAMPLE_COLLECTIONS.map(({ productSlugs, ...rest }) => ({
+    ...rest,
+    productIds: productSlugs.map((slug) => idBySlug.get(slug)).filter(Boolean),
+    isActive: true,
+    createdAt: now,
+    updatedAt: now,
+  }));
+
+  const problems = docs.flatMap((doc) => validateCollection(doc).map((error) => `${doc.slug}: ${error}`));
+  if (problems.length > 0) throw new Error(`Invalid sample collections:\n- ${problems.join("\n- ")}`);
+
+  const result = await db.collection(COLLECTIONS).bulkWrite(
+    docs.map((doc) => ({
+      updateOne: { filter: { slug: doc.slug }, update: { $setOnInsert: doc }, upsert: true },
+    }))
+  );
+  console.log(`Collections: ${result.upsertedCount} added (existing ones left as they are)`);
+}
+
 let client; // kept so the connection can be closed at the end
 
 async function seed() {
@@ -173,7 +227,8 @@ async function seed() {
   await createOrderIndexes(db);
   await createUserProfileIndexes(db);
   await createActivityLogIndexes(db);
-  console.log("Indexes ready: products, orders, userProfiles, activityLog");
+  await createCollectionIndexes(db);
+  console.log("Indexes ready: products, orders, userProfiles, activityLog, collections");
 
   const result = await db.collection(PRODUCTS).bulkWrite(
     SAMPLE_PRODUCTS.map((product) => ({
@@ -191,6 +246,8 @@ async function seed() {
   console.log(
     `Products: ${result.upsertedCount} added, ${result.modifiedCount} updated`
   );
+
+  await seedCollections(db, now);
 }
 
 try {

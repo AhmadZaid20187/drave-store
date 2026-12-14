@@ -35,8 +35,9 @@ function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-// Only the fields ProductCard needs, as plain objects (no ObjectId)
-function toCardProduct(p) {
+// Only the fields ProductCard needs, as plain objects (no ObjectId).
+// Also used by src/lib/collections.js.
+export function toCardProduct(p) {
   return {
     id: p._id.toString(),
     slug: p.slug,
@@ -49,7 +50,7 @@ function toCardProduct(p) {
   };
 }
 
-const CARD_FIELDS = {
+export const CARD_FIELDS = {
   slug: 1,
   name: 1,
   category: 1,

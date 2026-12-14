@@ -30,13 +30,14 @@ offering services to small businesses. Read FEATURES.md and PROGRESS.md first.
 - Route groups: src/app/(store) with navbar/footer/cart, src/app/(auth) with none
 - src/app/admin with its own layout and an admin role check (Users: super admin only)
 - src/lib/db.js for MongoDB, separate from src/lib/auth.js
-- src/models/ for product, order, user-profile, user (role/blocked notes), activity-log, site-settings
+- src/models/ for product, order, user-profile, user (role/blocked notes), activity-log, site-settings, collection
 - Homepage parts go in src/components/sections, product parts in
   src/components/product, shared layout parts in src/components/layout,
   shared UI in src/components/ui
-- Store URLs: product list /shop (?category=...), product page /products/[slug]
+- Store URLs: product list /shop (?category=...), product page /products/[slug],
+  /collections, /collections/[slug], /about
 - Server components read MongoDB with getDb() directly; cache reads with
-  "use cache" + cacheLife + cacheTag("products")
+  "use cache" + cacheLife + cacheTag("products") (collections also tag "collections")
 
 ## Decisions (fixes from the old project)
 
