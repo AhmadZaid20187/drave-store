@@ -17,14 +17,15 @@
 - Homepage New Arrivals: isNewArrival flag on products (ticked by default for new products), New Arrivals section above Bestsellers, shared ProductShowcase layout
 - Admin Hero editor (/admin/hero, after Overview): edit, reorder, add or remove hero slides (image from a path, allowed link or the photo library, label, 1-2 headline lines, text), live preview, built-in slides as the default
 - Forgot password: "Forgot password?" on /signin, /forgot-password (asks for a link), /reset-password (new password from the emailed link), reset emails sent through Gmail (nodemailer + app password)
+- Step 9: WhatsApp ordering next to cash on delivery. "Order on WhatsApp" on product pages (after size and color), "Confirm on WhatsApp" on the checkout success page and on pending orders, floating chat button on store pages. The "Pay online, coming soon" placeholder was removed; SSLCommerz/bKash moved to Later
 
 ## Now
 
-- Payment: SSLCommerz or bKash test mode (COD already works)
+- Deploy and README
 
 ## Next
 
-- Deploy and README
+- Later: online payment (SSLCommerz or bKash), coupons, wishlist, reviews
 
 ## Files
 
@@ -96,6 +97,13 @@
 - src/app/admin/hero/page.js, loading.js, actions.js; src/components/admin/HeroForm.js
 - src/lib/email.js: sendEmail() (Gmail, then Resend, else printed in the dev terminal), passwordResetEmail()
 - src/app/(auth)/forgot-password/page.js, reset-password/page.js; src/components/auth/ForgotPasswordForm.js, ResetPasswordForm.js
+
+## Files (Step 9, WhatsApp)
+
+- src/lib/whatsapp.js: WHATSAPP_NUMBER, WHATSAPP_LINK_PROPS, buildWhatsAppLink(), GENERAL_MESSAGE, productOrderMessage(), orderConfirmMessage()
+- src/components/ui/WhatsAppButton.js (green DRAVE-style link, disabled state), src/components/layout/WhatsAppFloat.js (round chat button, store layout only)
+- Used in src/components/product/ProductOptions.js, src/app/(store)/checkout/success/page.js, src/app/(store)/account/orders/[orderId]/page.js, src/app/(store)/layout.js
+- globals.css colors whatsapp (#25D366) and whatsapp-dark (#1EBE5A)
 
 ## Decisions
 
@@ -171,11 +179,18 @@
 - Email goes through src/lib/email.js only. Gmail (GMAIL_USER + GMAIL_APP_PASSWORD) for now; Resend (RESEND_API_KEY + EMAIL_FROM) is ready for the live site once a domain is verified. With neither, emails are printed in the dev terminal
 - Password reset links work once, for 1 hour, and a reset signs the account out everywhere. "Forgot password" always gives the same answer, so it doesn't show which emails have accounts
 - Email verification on sign-up is still off; it can now use sendEmail() too
+- WhatsApp number comes from NEXT_PUBLIC_WHATSAPP_NUMBER (8801XXXXXXXXX). It is built into the page code, so a change needs a dev restart or a new build. Missing or malformed = no WhatsApp buttons at all
+- WhatsApp buttons are green with ink text (white on #25D366 is too low contrast). All WhatsApp links open in a new tab with rel="noopener noreferrer"
+- "Order on WhatsApp" doesn't create an order or take stock; the shop handles it in the chat. "Confirm on WhatsApp" only shows for pending orders
+- Prices in WhatsApp messages are written "3,190 BDT" so they read clearly in any font
+- The floating button lives in the (store) layout, so admin and auth pages never show it. The hero "Scroll" hint moved left to make room
+- Online payment is Later; orders keep paymentMethod ("cod") and paymentStatus for it
 
 ## Problems
 
 - create-next-app 16.5.1 failed (next@16.5.1 not found). Use create-next-app@16.5.0
 - Old auth had email verification required with no email sender; fixed in Step 6 (verification off for now)
+- BETTER_AUTH_URL must be http://localhost:3000 in .env.local; the Vercel URL there makes local sign-in fail with "Invalid origin". Put the live URL in Vercel's environment variables instead
 - Gmail sending needs 2-Step Verification and an app password; env changes need an npm run dev restart. Gmail allows about 500 emails a day, so switch to Resend with a real domain before launch
 - Env variable is MONGODB_URI (not DB_URI)
 - Old Mongoose data is still in the "test" database; it is unused and can be deleted
