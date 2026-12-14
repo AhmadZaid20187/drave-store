@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { nextCookies } from "better-auth/next-js";
 import { DB_NAME, getMongoClient } from "@/lib/db";
+import { passwordResetEmail, sendEmail } from "@/lib/email";
 
 // Better Auth server config (better-auth 1.7).
 // Uses the same MongoClient as the rest of the app (src/lib/db.js), so there is
@@ -11,6 +12,9 @@ import { DB_NAME, getMongoClient } from "@/lib/db";
 // Env vars (see .env.example):
 //   BETTER_AUTH_SECRET  random string, at least 32 characters (signs cookies)
 //   BETTER_AUTH_URL     the site's URL, e.g. http://localhost:3000
+//   GMAIL_USER, GMAIL_APP_PASSWORD (or RESEND_API_KEY, EMAIL_FROM)  send the
+//                       reset emails; without them the links are printed in
+//                       the dev terminal (src/lib/email.js)
 
 const client = getMongoClient();
 
@@ -25,6 +29,15 @@ export const auth = betterAuth({
     // emailVerification: { sendVerificationEmail, sendOnSignUp: true } block
     // below that sends the link (e.g. with Resend).
     requireEmailVerification: false,
+
+    // Forgot password: /forgot-password asks for a link, the link opens
+    // /reset-password?token=... The link works once, for 1 hour, and a reset
+    // signs the account out everywhere.
+    resetPasswordTokenExpiresIn: 60 * 60,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail({ to: user.email, ...passwordResetEmail({ name: user.name, url }) });
+    },
   },
 
   user: {

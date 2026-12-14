@@ -65,3 +65,28 @@ export function OrderDetailSkeleton() {
     </div>
   );
 }
+
+export function ProductFormSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading" className="animate-pulse">
+      <Header />
+      <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
+        <div className="space-y-6">
+          <div className="h-96 bg-neutral-200" />
+          <div className="h-56 bg-neutral-200" />
+        </div>
+        <div className="h-64 bg-neutral-200" />
+      </div>
+    </div>
+  );
+}
+
+export function ListSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Loading" className="animate-pulse">
+      <Header />
+      <div className="mb-6 h-11 bg-neutral-200" />
+      <Rows count={8} />
+    </div>
+  );
+}

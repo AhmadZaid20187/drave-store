@@ -19,7 +19,8 @@ import {
 //   colors: [{ name: "Black", hex: "#0a0a0a" }],
 //   sizes: ["S", "M", "L"],
 //   variants: [{ size: "M", color: "Black", stock: 10 }],  one per size + color
-//   isBestseller: true,
+//   isBestseller: true,                    shown in Bestsellers on the homepage
+//   isNewArrival: true,                    shown in New Arrivals on the homepage
 //   isActive: true,                        hidden from the store when false
 //   createdAt: Date,
 //   updatedAt: Date,
@@ -121,6 +122,9 @@ export function validateProduct(product) {
   if (typeof product.isBestseller !== "boolean") {
     errors.push("isBestseller must be true or false");
   }
+  if (typeof product.isNewArrival !== "boolean") {
+    errors.push("isNewArrival must be true or false");
+  }
   if (typeof product.isActive !== "boolean") {
     errors.push("isActive must be true or false");
   }
@@ -130,10 +134,48 @@ export function validateProduct(product) {
   return errors;
 }
 
+// Groups validateProduct() messages by form field, so the admin form can
+// show each one next to its field: { price: "Price must be ...", ... }
+// Messages that fit no field go under "form".
+const FIELD_RULES = [
+  [/^name\b/, "name"],
+  [/^slug\b/, "slug"],
+  [/^description\b/, "description"],
+  [/^compareAtPrice\b/, "compareAtPrice"],
+  [/^price\b/, "price"],
+  [/^category\b/, "category"],
+  [/image/, "images"],
+  [/^variants|variant/, "stock"],
+  [/color/, "colors"],
+  [/size/, "sizes"],
+  [/^isBestseller\b/, "isBestseller"],
+  [/^isNewArrival\b/, "isNewArrival"],
+  [/^isActive\b/, "isActive"],
+];
+
+function readable(message) {
+  const text = message
+    .replace(/^compareAtPrice/, "Compare-at price")
+    .replace(/^isBestseller/, "Bestseller")
+    .replace(/^isNewArrival/, "New arrival")
+    .replace(/^isActive/, "Visibility");
+  return text.charAt(0).toUpperCase() + text.slice(1) + ".";
+}
+
+export function productErrorFields(errors) {
+  const fields = {};
+  for (const message of errors) {
+    const field = FIELD_RULES.find(([pattern]) => pattern.test(message))?.[1] ?? "form";
+    fields[field] ??= readable(message);
+  }
+  return fields;
+}
+
 export async function createProductIndexes(db) {
   await db.collection(PRODUCTS).createIndexes([
     { key: { slug: 1 }, name: "slug_unique", unique: true },
     { key: { isActive: 1, category: 1, createdAt: -1 }, name: "active_category" },
     { key: { isActive: 1, isBestseller: 1 }, name: "active_bestseller" },
+    { key: { isActive: 1, isNewArrival: 1, createdAt: -1 }, name: "active_new_arrival" },
   ]);
 }

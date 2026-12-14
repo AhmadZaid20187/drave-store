@@ -3,34 +3,38 @@
 import { useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Search, X } from "lucide-react";
-import { ORDER_STATUSES } from "@/lib/constants";
-import { STATUS_LABELS } from "@/lib/order-status";
 
-// OrderFilters: status select and search (order number or phone) for
-// /admin/orders. It only changes the URL; the server page does the filtering.
+// AdminFilters: search box plus optional selects for admin lists (orders,
+// products, customers). It only changes the URL; the server page filters.
 // Any change goes back to page 1.
+//
+// selects: [{ name: "status", label: "Status", allLabel: "All statuses",
+//             options: [{ value, label }] }]
+// values:  the current URL values, e.g. { q: "0171", status: "pending" }
 
 const SEARCH_DELAY = 400;
 
-export default function OrderFilters({ status, q }) {
+export default function AdminFilters({ basePath, placeholder, values, selects = [] }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const q = values.q ?? "";
   const [text, setText] = useState(q);
   const [lastQ, setLastQ] = useState(q);
 
-  // Back button or "clear" changed the URL: show it in the box
+  // Back button or "Clear filters" changed the URL: show it in the box
   if (q !== lastQ) {
     setLastQ(q);
     setText(q);
   }
 
   function navigate(changes, { replace = false } = {}) {
-    const next = { status, q, ...changes };
+    const next = { ...values, ...changes };
     const params = new URLSearchParams();
-    if (next.status) params.set("status", next.status);
-    if (next.q) params.set("q", next.q);
+    for (const [key, value] of Object.entries(next)) {
+      if (value && key !== "page") params.set(key, value);
+    }
     const query = params.toString();
-    const url = query ? `/admin/orders?${query}` : "/admin/orders";
+    const url = query ? `${basePath}?${query}` : basePath;
     startTransition(() => (replace ? router.replace(url) : router.push(url)));
   }
 
@@ -53,16 +57,16 @@ export default function OrderFilters({ status, q }) {
         className="flex h-11 w-full items-center gap-2 border border-line bg-white px-3 focus-within:border-ink sm:flex-1"
       >
         <Search className="h-4 w-4 shrink-0 text-neutral-400" strokeWidth={1.5} aria-hidden="true" />
-        <label htmlFor="order-search" className="sr-only">
-          Search by order number or phone
+        <label htmlFor={`${basePath}-search`} className="sr-only">
+          {placeholder}
         </label>
         <input
-          id="order-search"
+          id={`${basePath}-search`}
           type="search"
           value={text}
           onChange={(event) => setText(event.target.value)}
-          placeholder="Order number or phone"
-          maxLength={40}
+          placeholder={placeholder}
+          maxLength={60}
           className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-neutral-400 [&::-webkit-search-cancel-button]:hidden"
         />
         {text && (
@@ -72,22 +76,26 @@ export default function OrderFilters({ status, q }) {
         )}
       </form>
 
-      <label htmlFor="order-status" className="sr-only">
-        Status
-      </label>
-      <select
-        id="order-status"
-        value={status}
-        onChange={(event) => navigate({ status: event.target.value })}
-        className="h-11 border border-line bg-white px-3 text-sm text-ink outline-none focus:border-ink sm:w-48"
-      >
-        <option value="">All statuses</option>
-        {ORDER_STATUSES.map((s) => (
-          <option key={s} value={s}>
-            {STATUS_LABELS[s]}
-          </option>
-        ))}
-      </select>
+      {selects.map((select) => (
+        <div key={select.name}>
+          <label htmlFor={`${basePath}-${select.name}`} className="sr-only">
+            {select.label}
+          </label>
+          <select
+            id={`${basePath}-${select.name}`}
+            value={values[select.name] ?? ""}
+            onChange={(event) => navigate({ [select.name]: event.target.value })}
+            className="h-11 w-full border border-line bg-white px-3 text-sm text-ink outline-none focus:border-ink sm:w-44"
+          >
+            <option value="">{select.allLabel}</option>
+            {select.options.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      ))}
 
       {isPending && <span className="text-xs text-neutral-400">Loading…</span>}
     </div>

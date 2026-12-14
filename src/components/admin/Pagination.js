@@ -7,7 +7,7 @@ export default function Pagination({ page, pages, basePath, params = {} }) {
 
   const href = (p) => {
     const search = new URLSearchParams();
-    for (const [key, value] of Object.entries(params)) if (value) search.set(key, value);
+    for (const [key, value] of Object.entries(params)) if (value && key !== "page") search.set(key, value);
     if (p > 1) search.set("page", String(p));
     const query = search.toString();
     return query ? `${basePath}?${query}` : basePath;

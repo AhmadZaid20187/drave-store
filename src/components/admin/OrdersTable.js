@@ -17,7 +17,7 @@ export default function OrdersTable({ orders, emptyText = "No orders yet." }) {
   return (
     <>
       {/* Wide screens */}
-      <div className="hidden overflow-x-auto border border-line bg-white md:block">
+      <div className="relative hidden overflow-x-auto border border-line bg-white md:block">
         <table className="w-full text-left text-sm">
           <thead className="border-b border-line text-[10px] uppercase tracking-[0.2em] text-neutral-500">
             <tr>

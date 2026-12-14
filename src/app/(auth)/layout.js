@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
-// Layout for /signin and /signup: split screen, no navbar or footer.
+// Layout for /signin, /signup, /forgot-password and /reset-password: split screen, no navbar or footer.
 // Left (desktop only): dark photo panel with grain and a headline.
 // Right: logo, back link and the form on the paper background.
 export default function AuthLayout({ children }) {

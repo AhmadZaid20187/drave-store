@@ -1,8 +1,9 @@
 import Link from "next/link";
-import OrderFilters from "@/components/admin/OrderFilters";
+import AdminFilters from "@/components/admin/AdminFilters";
 import OrdersTable from "@/components/admin/OrdersTable";
 import Pagination from "@/components/admin/Pagination";
 import { ADMIN_PAGE_SIZE, getAdminOrders, parseOrderFilters } from "@/lib/admin-orders";
+import { ORDER_STATUSES } from "@/lib/constants";
 import { STATUS_LABELS } from "@/lib/order-status";
 import { requireAdmin } from "@/lib/session";
 
@@ -25,7 +26,19 @@ export default async function AdminOrdersPage({ searchParams }) {
         <h1 className="font-serif text-4xl font-medium text-ink md:text-5xl">Orders</h1>
       </header>
 
-      <OrderFilters status={filters.status} q={filters.q} />
+      <AdminFilters
+        basePath="/admin/orders"
+        placeholder="Order number or phone"
+        values={{ q: filters.q, status: filters.status }}
+        selects={[
+          {
+            name: "status",
+            label: "Status",
+            allLabel: "All statuses",
+            options: ORDER_STATUSES.map((s) => ({ value: s, label: STATUS_LABELS[s] })),
+          },
+        ]}
+      />
 
       <div className="mb-4 flex items-center justify-between text-xs text-neutral-500">
         <p>

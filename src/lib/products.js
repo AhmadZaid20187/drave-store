@@ -78,6 +78,29 @@ export async function getShopProducts({ q, category, sort }) {
   return products.map(toCardProduct);
 }
 
+// Homepage rows: "new" = New Arrivals, "bestsellers" = Bestsellers.
+// Active products with that flag ticked in the admin, newest first.
+const HOME_FLAGS = { new: "isNewArrival", bestsellers: "isBestseller" };
+
+export async function getHomeProducts(kind, limit = 8) {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("products");
+
+  const flag = HOME_FLAGS[kind];
+  if (!flag) return [];
+
+  const db = await getDb();
+  const products = await db
+    .collection(PRODUCTS)
+    .find({ isActive: true, [flag]: true }, { projection: CARD_FIELDS })
+    .sort({ createdAt: -1 })
+    .limit(limit)
+    .toArray();
+
+  return products.map(toCardProduct);
+}
+
 // Categories that have at least one active product, in the CATEGORIES order
 export async function getShopCategories() {
   "use cache";

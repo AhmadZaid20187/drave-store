@@ -55,7 +55,7 @@ export default async function AdminOverviewPage() {
         <SalesChart sales={stats.sales} />
       </section>
 
-      <div className="grid gap-10 xl:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-10 xl:grid-cols-[1fr_320px]">
         <section className="min-w-0">
           <div className="mb-4 flex items-baseline justify-between">
             <h2 className={label}>Latest orders</h2>

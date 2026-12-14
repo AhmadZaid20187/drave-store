@@ -1,0 +1,13 @@
+// slugify("Signature Oversize Tee!") -> "signature-oversize-tee"
+// Used by the product form (live preview) and the server (final check).
+export function slugify(text) {
+  return String(text ?? "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+    .replace(/-+$/, "");
+}

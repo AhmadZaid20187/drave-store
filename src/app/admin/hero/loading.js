@@ -1,0 +1,6 @@
+import { ProductFormSkeleton } from "@/components/admin/AdminSkeletons";
+
+// Shown while the hero editor loads
+export default function Loading() {
+  return <ProductFormSkeleton />;
+}

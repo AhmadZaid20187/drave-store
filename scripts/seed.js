@@ -48,6 +48,7 @@ function fillGallery(images) {
 function makeProduct({ colors, images, sizes = DEFAULT_SIZES, ...fields }) {
   return {
     isBestseller: false,
+    isNewArrival: false,
     isActive: true,
     ...fields,
     images: fillGallery(images),
@@ -108,6 +109,7 @@ const SAMPLE_PRODUCTS = [
   makeProduct({
     name: "Structured Cargo Pant",
     slug: "structured-cargo-pant",
+    isNewArrival: true,
     description: "Durable cargo pants with a sharp shape.",
     price: 3490,
     compareAtPrice: 3990,
@@ -118,6 +120,7 @@ const SAMPLE_PRODUCTS = [
   makeProduct({
     name: "Essential Longsleeve",
     slug: "essential-longsleeve",
+    isNewArrival: true,
     description: "A simple cotton longsleeve that layers easily.",
     price: 1890,
     category: "t-shirts",
@@ -127,6 +130,7 @@ const SAMPLE_PRODUCTS = [
   makeProduct({
     name: "DRAVE Black Zip Hoodie",
     slug: "drave-black-zip-hoodie",
+    isNewArrival: true,
     description: "An all-black zip hoodie with a heavyweight feel.",
     price: 3690,
     category: "hoodies",
@@ -136,6 +140,7 @@ const SAMPLE_PRODUCTS = [
   makeProduct({
     name: "DRAVE Cap",
     slug: "drave-cap",
+    isNewArrival: true,
     description: "A six-panel cotton cap with an embroidered DRAVE logo.",
     price: 990,
     category: "accessories",

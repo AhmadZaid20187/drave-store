@@ -10,13 +10,15 @@ import AuthField from "./AuthField";
 import { EMAIL_PATTERN, authErrorMessage } from "./auth-messages";
 
 // SignInForm: email + password. On success goes to ?redirect= when it's a
-// path on this site, otherwise the homepage.
+// path on this site, otherwise the homepage. "Forgot password?" goes to
+// /forgot-password; ?reset=1 (after a reset) shows a confirmation.
 
 export default function SignInForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const shouldReduce = useReducedMotion();
   const redirectTo = safeRedirectPath(searchParams.get("redirect"));
+  const justReset = searchParams.get("reset") === "1";
 
   const [values, setValues] = useState({ email: "", password: "" });
   const [fieldErrors, setFieldErrors] = useState({});
@@ -72,6 +74,12 @@ export default function SignInForm() {
       <h1 className="mb-2 font-serif text-4xl font-medium text-ink">Sign in</h1>
       <p className="mb-8 text-sm text-neutral-500">Sign in to your DRAVE account.</p>
 
+      {justReset && !formError && (
+        <p role="status" className="mb-6 border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          Password changed. Sign in with your new password.
+        </p>
+      )}
+
       {formError && (
         <p role="alert" className="mb-6 border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {formError}
@@ -100,6 +108,14 @@ export default function SignInForm() {
           error={fieldErrors.password}
           disabled={pending}
         />
+        <div className="-mt-2 flex justify-end">
+          <Link
+            href="/forgot-password"
+            className="text-xs text-neutral-500 underline-offset-4 transition-colors hover:text-ink hover:underline"
+          >
+            Forgot password?
+          </Link>
+        </div>
 
         <button
           type="submit"

@@ -1,15 +1,18 @@
 import Benefits from "@/components/sections/Benefits";
 import Bestsellers from "@/components/sections/Bestsellers";
-import Hero from "@/components/sections/Hero";
+import HeroSection from "@/components/sections/HeroSection";
+import NewArrivals from "@/components/sections/NewArrivals";
 import PromoBanners from "@/components/sections/PromoBanners";
 
-// Homepage: hero, benefits row, bestsellers from MongoDB, promo banners.
+// Homepage: hero (slides from /admin/hero), benefits row, New Arrivals, Bestsellers, promo banners.
+// Both product rows come from MongoDB (flags set in the admin).
 // Title and description come from the root layout's metadata.
 export default function HomePage() {
   return (
     <>
-      <Hero />
+      <HeroSection />
       <Benefits />
+      <NewArrivals />
       <Bestsellers />
       <PromoBanners />
     </>

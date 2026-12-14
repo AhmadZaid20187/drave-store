@@ -1,4 +1,5 @@
-// Turns Better Auth error codes into plain messages for the sign-in/up forms.
+// Turns Better Auth error codes into plain messages for the auth forms
+// (sign in, sign up, forgot and reset password).
 // Codes come from better-auth 1.7 (BASE_ERROR_CODES).
 
 const MESSAGES = {
@@ -8,6 +9,7 @@ const MESSAGES = {
   INVALID_EMAIL: "Please enter a valid email address.",
   PASSWORD_TOO_SHORT: "Password must be at least 8 characters.",
   PASSWORD_TOO_LONG: "Password is too long.",
+  INVALID_TOKEN: "This reset link has expired or was already used. Ask for a new one.",
 };
 
 export function authErrorMessage(error) {

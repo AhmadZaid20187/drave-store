@@ -16,44 +16,20 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 // The transparent navbar sits on top of it. Each slide crossfades with a slow
 // zoom, the headline lines slide up one after another, and the image drifts
 // on scroll (parallax). With reduced motion: no autoplay, zoom or parallax.
+// Slides come from the server (edited in /admin/hero), see HeroSection.js.
 
 const SLIDE_DURATION = 6000;
 const EASE = [0.25, 0.46, 0.45, 0.94];
 
-const SLIDES = [
-  {
-    image: "/assets/hero/hero-1.jpg",
-    label: "New Collection",
-    title: ["Built Different.", "Worn Proud."],
-    text: "Premium fabrics. Timeless design. Made to define who you are.",
-  },
-  {
-    image: "/assets/hero/hero-2.jpg",
-    label: "The Essentials",
-    title: ["Designed to Last.", "Made for Life."],
-    text: "Heavyweight cotton and French terry, built for everyday wear.",
-  },
-  {
-    image: "/assets/hero/hero-3.jpg",
-    label: "DRAVE Black",
-    title: ["Less. But Better.", "Absolute Presence."],
-    text: "Monochrome precision. Zero excess, maximum statement.",
-  },
-  {
-    image: "/assets/hero/hero-4.jpg",
-    label: "Limited Drop",
-    title: ["Made for the Few.", "Never Restocked."],
-    text: "Small-batch pieces, available while they last.",
-  },
-];
 
-export default function Hero() {
+export default function Hero({ slides }) {
   const sectionRef = useRef(null);
   const [current, setCurrent] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const shouldReduce = useReducedMotion();
-  const slide = SLIDES[current];
-  const isPlaying = !isPaused && !shouldReduce;
+  const count = slides.length;
+  const slide = slides[current] ?? slides[0];
+  const isPlaying = !isPaused && !shouldReduce && count > 1;
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -65,17 +41,17 @@ export default function Hero() {
     ["0%", shouldReduce ? "0%" : "15%"]
   );
 
-  const goTo = (index) => setCurrent((index + SLIDES.length) % SLIDES.length);
+  const goTo = (index) => setCurrent((index + count) % count);
 
   // Autoplay: move to the next slide after SLIDE_DURATION
   useEffect(() => {
     if (!isPlaying) return;
     const timer = setTimeout(
-      () => setCurrent((current + 1) % SLIDES.length),
+      () => setCurrent((current + 1) % count),
       SLIDE_DURATION
     );
     return () => clearTimeout(timer);
-  }, [current, isPlaying]);
+  }, [current, isPlaying, count]);
 
   return (
     <section
@@ -136,7 +112,7 @@ export default function Hero() {
 
               <h1 className="mb-6 font-serif text-5xl font-medium leading-[0.95] tracking-tight md:text-6xl lg:text-7xl">
                 {slide.title.map((line, i) => (
-                  <span key={line} className="block overflow-hidden pb-1">
+                  <span key={i} className="block overflow-hidden pb-1">
                     <motion.span
                       initial={shouldReduce ? false : { y: "105%" }}
                       animate={{ y: 0 }}
@@ -174,67 +150,70 @@ export default function Hero() {
             </motion.span>
           </Link>
 
-          {/* Controls: autoplay pauses while the mouse is over them */}
-          <div
-            onPointerEnter={(e) => e.pointerType === "mouse" && setIsPaused(true)}
-            onPointerLeave={() => setIsPaused(false)}
-            className="flex max-w-lg items-center justify-between border-t border-white/10 pt-2"
-          >
-            <div className="flex items-center gap-4 md:gap-6">
-              {SLIDES.map((item, i) => {
-                const isActive = i === current;
-                return (
-                  <button
-                    key={item.image}
-                    type="button"
-                    onClick={() => goTo(i)}
-                    aria-label={`Slide ${i + 1}: ${item.title[0]}`}
-                    aria-current={isActive}
-                    className="group flex items-center gap-2 py-2"
-                  >
-                    <span
-                      className={`text-[10px] tracking-[0.2em] transition-colors duration-300 ${
-                        isActive ? "text-white" : "text-white/40 group-hover:text-white/80"
-                      }`}
+          {/* Controls: autoplay pauses while the mouse is over them.
+              Not needed when there is only one slide. */}
+          {count > 1 && (
+            <div
+              onPointerEnter={(e) => e.pointerType === "mouse" && setIsPaused(true)}
+              onPointerLeave={() => setIsPaused(false)}
+              className="flex max-w-lg items-center justify-between border-t border-white/10 pt-2"
+            >
+              <div className="flex items-center gap-4 md:gap-6">
+                {slides.map((item, i) => {
+                  const isActive = i === current;
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => goTo(i)}
+                      aria-label={`Slide ${i + 1}: ${item.title[0]}`}
+                      aria-current={isActive}
+                      className="group flex items-center gap-2 py-2"
                     >
-                      {String(i + 1).padStart(2, "0")}
-                    </span>
-                    <span className="relative h-0.5 w-8 overflow-hidden bg-white/20 md:w-12">
-                      {isActive && (
-                        <motion.span
-                          key={`${current}-${isPlaying}`}
-                          initial={{ width: isPlaying ? "0%" : "100%" }}
-                          animate={{ width: "100%" }}
-                          transition={{ duration: SLIDE_DURATION / 1000, ease: "linear" }}
-                          className="absolute inset-y-0 left-0 bg-white"
-                        />
-                      )}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+                      <span
+                        className={`text-[10px] tracking-[0.2em] transition-colors duration-300 ${
+                          isActive ? "text-white" : "text-white/40 group-hover:text-white/80"
+                        }`}
+                      >
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="relative h-0.5 w-8 overflow-hidden bg-white/20 md:w-12">
+                        {isActive && (
+                          <motion.span
+                            key={`${current}-${isPlaying}`}
+                            initial={{ width: isPlaying ? "0%" : "100%" }}
+                            animate={{ width: "100%" }}
+                            transition={{ duration: SLIDE_DURATION / 1000, ease: "linear" }}
+                            className="absolute inset-y-0 left-0 bg-white"
+                          />
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
 
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => goTo(current - 1)}
-                aria-label="Previous slide"
-                className="p-2 text-white/50 transition-colors hover:text-white"
-              >
-                <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
-              </button>
-              <span className="text-xs text-white/20">/</span>
-              <button
-                type="button"
-                onClick={() => goTo(current + 1)}
-                aria-label="Next slide"
-                className="p-2 text-white/50 transition-colors hover:text-white"
-              >
-                <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
-              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => goTo(current - 1)}
+                  aria-label="Previous slide"
+                  className="p-2 text-white/50 transition-colors hover:text-white"
+                >
+                  <ChevronLeft className="h-4 w-4" strokeWidth={1.5} />
+                </button>
+                <span className="text-xs text-white/20">/</span>
+                <button
+                  type="button"
+                  onClick={() => goTo(current + 1)}
+                  aria-label="Next slide"
+                  className="p-2 text-white/50 transition-colors hover:text-white"
+                >
+                  <ChevronRight className="h-4 w-4" strokeWidth={1.5} />
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
 

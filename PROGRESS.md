@@ -13,21 +13,25 @@
 - Step 6: auth and roles. Better Auth (email + password) on the shared MongoClient, /signin and /signup split pages, role on the user (customer/admin), proxy.js cookie check, requireUser/requireAdmin in the /account and /admin layouts, navbar user menu, scripts/make-admin.js
 - Step 7: checkout with cash on delivery (/checkout, POST /api/orders, success page), stock taken in a MongoDB transaction, order numbers DRV-YYYYMMDD-NNNN, customer cancel (pending only, stock returned), account pages: overview, orders, order detail, addresses, profile, with loading skeletons
 - Step 8a: admin dashboard layout (dark sidebar, phone drawer), overview (revenue, orders today, pending, customers, 30-day sales chart, latest orders, low stock), orders list (status filter, search by number or phone, 20 per page, filters in the URL), order detail with allowed status steps, cancel with restock, COD delivered = paid, status history timeline (admin and customer pages)
+- Step 8b: admin products (table with search, category/visibility filters and low stock; one create/edit form with auto slug, image URLs with preview and reorder, color x size stock grid, server errors next to fields; delete, or hide if the product is in orders), customers list (orders and total spent from an aggregation, search) and customer detail (orders, saved addresses)
+- Homepage New Arrivals: isNewArrival flag on products (ticked by default for new products), New Arrivals section above Bestsellers, shared ProductShowcase layout
+- Admin Hero editor (/admin/hero, after Overview): edit, reorder, add or remove hero slides (image from a path, allowed link or the photo library, label, 1-2 headline lines, text), live preview, built-in slides as the default
+- Forgot password: "Forgot password?" on /signin, /forgot-password (asks for a link), /reset-password (new password from the emailed link), reset emails sent through Gmail (nodemailer + app password)
 
 ## Now
 
-- Step 8b: admin products (add, edit, stock, images, hide) and customers
+- Payment: SSLCommerz or bKash test mode (COD already works)
 
 ## Next
 
-- Payment (SSLCommerz or bKash test mode), then deploy and README
+- Deploy and README
 
 ## Files
 
 - FEATURES.md, PROGRESS.md, CLAUDE.md
 - src/app/globals.css, src/app/layout.js
 - src/app/(store)/layout.js: Navbar (with AnnouncementBar inside) + page + Footer
-- src/app/(store)/page.js: homepage (Hero, Benefits, Bestsellers, PromoBanners)
+- src/app/(store)/page.js: homepage (HeroSection, Benefits, NewArrivals, Bestsellers, PromoBanners)
 - src/app/api/db-check/route.js: GET, returns { ok, products }
 - src/lib/db.js: getDb() returns the "drave" database, getClient() for Better Auth and scripts
 - src/lib/constants.js: categories, sizes, order/payment statuses, roles
@@ -73,9 +77,25 @@
 - src/app/admin/layout.js, page.js, loading.js
 - src/app/admin/orders/page.js, loading.js, actions.js, [orderId]/page.js, loading.js, not-found.js
 - src/lib/admin-orders.js: getDashboardStats, parseOrderFilters, getAdminOrders, getAdminOrder, updateOrderStatus
-- src/components/admin/AdminSidebar.js, StatCard.js, StatusBadge.js, SalesChart.js, OrdersTable.js, OrderFilters.js, Pagination.js, StatusUpdater.js, AdminSkeletons.js
+- src/components/admin/AdminSidebar.js, StatCard.js, StatusBadge.js, SalesChart.js, OrdersTable.js, Pagination.js, StatusUpdater.js, AdminSkeletons.js
 - src/components/ui/OrderTimeline.js (admin and customer order pages)
 - src/lib/session.js getAdmin() (no redirect, for server actions); src/lib/format.js formatDate, formatDateTime
+
+## Files (admin, Step 8b, New Arrivals, Hero)
+
+- src/app/admin/products/page.js, loading.js, actions.js, new/page.js + loading.js, [id]/edit/page.js + loading.js + not-found.js
+- src/lib/admin-products.js: parseProductFilters, getAdminProducts, getAdminProduct, saveProduct, deleteOrHideProduct, ProductError
+- src/components/admin/ProductForm.js (ImagesField, StockGrid), ProductsTable.js, DeleteProductButton.js, AdminFilters.js (shared search + selects, replaced OrderFilters.js)
+- src/app/admin/customers/page.js, loading.js, [id]/page.js + loading.js + not-found.js; src/lib/admin-customers.js
+- src/lib/image-hosts.js (allowed image hosts, also used by next.config.mjs), src/lib/slug.js (slugify)
+- src/models/product.js productErrorFields() (server errors -> form fields), isNewArrival field and index
+- src/lib/products.js getHomeProducts("new" | "bestsellers")
+- src/components/sections/ProductShowcase.js, NewArrivals.js, Bestsellers.js
+- src/models/site-settings.js (siteSettings collection, DEFAULT_HERO_SLIDES, validateHeroSlides), src/lib/hero.js (getHeroSlides cached with tag "hero", getHeroSettings, saveHeroSlides)
+- src/components/sections/HeroSection.js (server, loads slides) + Hero.js (client, takes slides)
+- src/app/admin/hero/page.js, loading.js, actions.js; src/components/admin/HeroForm.js
+- src/lib/email.js: sendEmail() (Gmail, then Resend, else printed in the dev terminal), passwordResetEmail()
+- src/app/(auth)/forgot-password/page.js, reset-password/page.js; src/components/auth/ForgotPasswordForm.js, ResetPasswordForm.js
 
 ## Decisions
 
@@ -139,11 +159,24 @@
 - Dashboard numbers come from MongoDB aggregations ($facet on orders, $unwind on variants); revenue leaves out cancelled orders; days are Dhaka time. Admin data is not cached
 - Low stock means 5 or less per size/color (LOW_STOCK_LIMIT)
 - HeroUI is not used yet: its stylesheet is global and would change store styles. Plan: bring it in for admin forms, scoped to /admin
+- Product images are URLs for now: /images/..., /assets/... or https from images.unsplash.com and res.cloudinary.com (IMAGE_HOSTS). ImagesField is a separate component so real upload can replace it
+- After any product change: updateTag("products") plus revalidatePath for /, /shop and the product page (old and new slug)
+- A product that appears in any order is never deleted, only hidden (isActive false), so order history stays intact. Products with no orders are deleted after a confirm modal
+- Product edits only save if updatedAt still matches what the form loaded (placeOrder and restock also bump updatedAt); otherwise "changed by someone else, reload"
+- Slugs are made from the name, can be edited, and must be unique (checked before save and by the unique index)
+- Customer list counts users with role not admin; total spent leaves out cancelled orders
+- Homepage order: Hero, Benefits, New Arrivals, Bestsellers, Promo banners. New Arrivals and Bestsellers come from flags set in the admin, newest first, up to 8 each
+- Hero slides live in siteSettings { _id: "hero" }. With no document the built-in slides show. Saving calls updateTag("hero") and only applies if updatedAt matches. Max 6 slides; with one slide the controls and autoplay are hidden
+- The hero photo library lists files in public/assets/hero and public/images/products
+- Email goes through src/lib/email.js only. Gmail (GMAIL_USER + GMAIL_APP_PASSWORD) for now; Resend (RESEND_API_KEY + EMAIL_FROM) is ready for the live site once a domain is verified. With neither, emails are printed in the dev terminal
+- Password reset links work once, for 1 hour, and a reset signs the account out everywhere. "Forgot password" always gives the same answer, so it doesn't show which emails have accounts
+- Email verification on sign-up is still off; it can now use sendEmail() too
 
 ## Problems
 
 - create-next-app 16.5.1 failed (next@16.5.1 not found). Use create-next-app@16.5.0
 - Old auth had email verification required with no email sender; fixed in Step 6 (verification off for now)
+- Gmail sending needs 2-Step Verification and an app password; env changes need an npm run dev restart. Gmail allows about 500 emails a day, so switch to Resend with a real domain before launch
 - Env variable is MONGODB_URI (not DB_URI)
 - Old Mongoose data is still in the "test" database; it is unused and can be deleted
 - mongoose is still in package.json but nothing imports it; remove with npm uninstall mongoose
@@ -156,4 +189,6 @@
 - Sold-out sizes are untested in the browser, because no sample variant has 0 stock
 - next build needs MONGODB_URI, because the homepage is prerendered from the database
 - "Easy Returns" text is generic ("Simple exchanges and returns"); replace with the real policy when there is one
+- next.config.mjs imports src/lib/image-hosts.js, which prints a harmless MODULE_TYPELESS_PACKAGE_JSON warning
+- Don't run next build while npm run dev is running; dev can end up serving old output. Stop dev first
 - Commit d7fd57d holds all of Steps 3 and 4a plus .claude/launch.json in one commit
