@@ -6,10 +6,14 @@ import { ArrowRight, CircleCheck } from "lucide-react";
 import { formatPrice } from "@/lib/format";
 import { getUserOrderByNumber } from "@/lib/orders";
 import { PAYMENT_LABELS } from "@/lib/order-status";
+import WhatsAppButton from "@/components/ui/WhatsAppButton";
 import { requireUser } from "@/lib/session";
+import { buildWhatsAppLink, orderConfirmMessage } from "@/lib/whatsapp";
 
 // /checkout/success?order=DRV-...: thank-you page after placing an order.
 // Only the order's owner can see it; anything else shows the 404 page.
+// "Confirm on WhatsApp" (when a shop number is set) sends the order details
+// in a chat, so the customer can confirm without waiting for the call.
 
 export const instant = false;
 
@@ -35,6 +39,7 @@ async function SuccessContent({ searchParams }) {
   if (!order) notFound();
 
   const { shippingAddress: address } = order;
+  const whatsAppHref = buildWhatsAppLink(orderConfirmMessage(order));
 
   return (
     <div className="mx-auto max-w-2xl py-12 md:py-16">
@@ -99,6 +104,17 @@ async function SuccessContent({ searchParams }) {
           </div>
         </div>
       </div>
+
+      {whatsAppHref && (
+        <div className="mt-8 border border-line bg-white p-6 text-center">
+          <p className="mb-4 text-sm text-neutral-500">
+            Want it confirmed faster? Send us the order on WhatsApp.
+          </p>
+          <WhatsAppButton href={whatsAppHref} className="mx-auto sm:max-w-sm">
+            Confirm on WhatsApp
+          </WhatsAppButton>
+        </div>
+      )}
 
       <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:justify-center">
         <Link

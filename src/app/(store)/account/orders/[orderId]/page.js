@@ -5,14 +5,17 @@ import { ChevronLeft } from "lucide-react";
 import CancelOrderButton from "@/components/account/CancelOrderButton";
 import OrderStatusBadge from "@/components/account/OrderStatusBadge";
 import OrderTimeline from "@/components/ui/OrderTimeline";
+import WhatsAppButton from "@/components/ui/WhatsAppButton";
 import { formatDate, formatPrice } from "@/lib/format";
 import { getUserOrder } from "@/lib/orders";
 import { PAYMENT_LABELS, STATUS_LABELS, STATUS_STEPS, canCustomerCancel } from "@/lib/order-status";
 import { requireUser } from "@/lib/session";
+import { buildWhatsAppLink, orderConfirmMessage } from "@/lib/whatsapp";
 
 // /account/orders/[orderId]: one order with progress, items, address and totals.
 // The query matches the order id AND the signed-in user's id, so someone
 // else's order (or a made-up id) gives the 404 page.
+// Pending orders get "Confirm on WhatsApp" (when a shop number is set).
 
 export const metadata = { title: "Order" };
 
@@ -55,6 +58,7 @@ export default async function AccountOrderPage({ params }) {
   if (!order) notFound();
 
   const address = order.shippingAddress;
+  const whatsAppHref = order.status === "pending" ? buildWhatsAppLink(orderConfirmMessage(order)) : null;
 
   return (
     <div>
@@ -86,6 +90,14 @@ export default async function AccountOrderPage({ params }) {
           <p className="mt-4 text-xs text-neutral-500">
             You can cancel until we confirm the order.
           </p>
+        )}
+        {whatsAppHref && (
+          <div className="mt-6 flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-neutral-500">Waiting for our call? Confirm it on WhatsApp instead.</p>
+            <WhatsAppButton href={whatsAppHref} className="shrink-0 sm:w-auto">
+              Confirm on WhatsApp
+            </WhatsAppButton>
+          </div>
         )}
         {order.statusHistory.length > 0 && (
           <div className="mt-6 border-t border-line pt-6">

@@ -18,7 +18,9 @@ export const ORDER_STATUSES = [
   "cancelled",
 ];
 
-// Cash on delivery only for now. SSLCommerz or bKash are added in the payment step.
+// Cash on delivery only for now (orders can also be confirmed on WhatsApp).
+// Online payment (SSLCommerz or bKash) is "Later"; paymentMethod and
+// paymentStatus stay on orders for it.
 export const PAYMENT_METHODS = ["cod"];
 
 export const PAYMENT_STATUSES = ["unpaid", "paid", "refunded"];

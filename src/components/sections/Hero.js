@@ -217,12 +217,12 @@ export default function Hero({ slides }) {
         </div>
       </div>
 
-      {/* Scroll indicator, desktop only */}
+      {/* Scroll indicator, desktop only (left of the floating WhatsApp button) */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 2, duration: 0.8 }}
-        className="absolute bottom-8 right-8 z-10 hidden flex-col items-center gap-5 md:flex"
+        className="absolute bottom-8 right-28 z-10 hidden flex-col items-center gap-5 md:flex"
         aria-hidden="true"
       >
         <div className="relative h-12 w-px overflow-hidden bg-white/30">

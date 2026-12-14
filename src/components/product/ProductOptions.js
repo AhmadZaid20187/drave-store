@@ -4,7 +4,9 @@ import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Minus, Plus } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import WhatsAppButton from "@/components/ui/WhatsAppButton";
 import { MAX_LINE_QUANTITY, lineKey } from "@/lib/cart";
+import { WHATSAPP_NUMBER, buildWhatsAppLink, productOrderMessage } from "@/lib/whatsapp";
 
 // ProductOptions: color, size and quantity for the product page.
 // Stock is per size + color (the product's variants):
@@ -13,6 +15,9 @@ import { MAX_LINE_QUANTITY, lineKey } from "@/lib/cart";
 // - quantity can't go above the stock of the chosen size + color
 // "Add to cart" adds the choice to the cart and opens the drawer. It never adds
 // more than is in stock, counting what is already in the cart.
+// "Order on WhatsApp" (when a shop number is set) opens a chat with the
+// product, size, color, quantity, price and link filled in. It stays disabled
+// until a size and color in stock are picked.
 
 const LOW_STOCK = 5;
 
@@ -40,6 +45,22 @@ export default function ProductOptions({ product }) {
     : 0;
   const canAdd = Math.max(0, Math.min(stock, MAX_LINE_QUANTITY) - inCart);
   const soldOutEverywhere = !product.colors.some((c) => colorHasStock(c.name));
+
+  // Built only after a size is picked (a click), so window is always there and
+  // the server and first browser render match
+  const whatsAppHref =
+    size && color && stock > 0
+      ? buildWhatsAppLink(
+          productOrderMessage({
+            name: product.name,
+            size,
+            color,
+            quantity,
+            price: product.price,
+            url: `${window.location.origin}/products/${product.slug}`,
+          })
+        )
+      : null;
 
   function chooseColor(name) {
     setColor(name);
@@ -195,22 +216,35 @@ export default function ProductOptions({ product }) {
         )}
       </div>
 
-      {/* Add to cart */}
-      <motion.button
-        type="button"
-        onClick={addToCart}
-        disabled={soldOutEverywhere || !colorHasStock(color)}
-        whileTap={shouldReduce ? undefined : { scale: 0.98 }}
-        className="flex h-[52px] w-full items-center justify-center bg-ink text-xs font-medium uppercase tracking-[0.2em] text-white transition-colors duration-300 hover:bg-ink-3 disabled:cursor-not-allowed disabled:bg-neutral-300"
-      >
-        {soldOutEverywhere || !colorHasStock(color) ? "Sold out" : "Add to cart"}
-      </motion.button>
+      {/* Add to cart, then Order on WhatsApp */}
+      <div className="space-y-3">
+        <motion.button
+          type="button"
+          onClick={addToCart}
+          disabled={soldOutEverywhere || !colorHasStock(color)}
+          whileTap={shouldReduce ? undefined : { scale: 0.98 }}
+          className="flex h-[52px] w-full items-center justify-center bg-ink text-xs font-medium uppercase tracking-[0.2em] text-white transition-colors duration-300 hover:bg-ink-3 disabled:cursor-not-allowed disabled:bg-neutral-300"
+        >
+          {soldOutEverywhere || !colorHasStock(color) ? "Sold out" : "Add to cart"}
+        </motion.button>
 
-      {(cartNote || inCart > 0) && (
-        <p className="-mt-4 text-xs text-neutral-500" aria-live="polite">
-          {cartNote || `${inCart} of this size and color already in your cart.`}
-        </p>
-      )}
+        {(cartNote || inCart > 0) && (
+          <p className="text-xs text-neutral-500" aria-live="polite">
+            {cartNote || `${inCart} of this size and color already in your cart.`}
+          </p>
+        )}
+
+        {WHATSAPP_NUMBER && (
+          <WhatsAppButton
+            href={whatsAppHref}
+            disabledLabel={
+              soldOutEverywhere || !colorHasStock(color) ? "Order on WhatsApp" : "Pick a size to order on WhatsApp"
+            }
+          >
+            Order on WhatsApp
+          </WhatsAppButton>
+        )}
+      </div>
     </div>
   );
 }

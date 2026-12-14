@@ -8,6 +8,7 @@
 - Cart drawer
 - Sign up and sign in
 - Checkout with cash on delivery
+- WhatsApp ordering: order a product, confirm an order, floating chat button
 - My orders with status
 
 ## Admin
@@ -19,7 +20,7 @@
 
 ## Later
 
-- SSLCommerz or bKash
+- SSLCommerz or bKash (online payment; orders keep paymentMethod and paymentStatus for it)
 - Coupons, wishlist, reviews
 
 ## Design

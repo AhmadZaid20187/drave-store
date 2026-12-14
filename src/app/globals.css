@@ -18,6 +18,8 @@
   --color-cream: #E9E3D8;
   --color-paper: #FAF8F5;
   --color-line: #E5E5E5;
+  --color-whatsapp: #25D366;      /* WhatsApp buttons (with ink text) */
+  --color-whatsapp-dark: #1EBE5A; /* hover */
 
   --ease-luxury: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 

@@ -49,11 +49,15 @@ offering services to small businesses. Read FEATURES.md and PROGRESS.md first.
   (src/lib/session.js); proxy.js only does a quick cookie check
 - Email verification must not block sign-in until an email sender exists
 - Wishlist, reviews, coupons are "Later"
+- WhatsApp ordering: links built with buildWhatsAppLink() in src/lib/whatsapp.js,
+  number from NEXT_PUBLIC_WHATSAPP_NUMBER (country code, no + or spaces, like
+  8801XXXXXXXXX) in .env.local and .env.example. Links open in a new tab with
+  rel="noopener noreferrer"
 
 ## Build order
 
 setup and models, storefront, cart, auth and roles, checkout and orders,
-admin dashboard, payment (COD, then SSLCommerz or bKash test mode), deploy and README
+admin dashboard, payment (COD plus WhatsApp ordering; SSLCommerz or bKash later), deploy and README
 
 ## How to work with me
 

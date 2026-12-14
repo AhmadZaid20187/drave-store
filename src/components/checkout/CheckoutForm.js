@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Banknote, CreditCard, Lock, ShoppingBag } from "lucide-react";
+import { ArrowRight, Banknote, Lock, ShoppingBag } from "lucide-react";
+import { WHATSAPP_NUMBER } from "@/lib/whatsapp";
 import { useCart, useHasMounted } from "@/context/CartContext";
 import { parseAddress, parseNote } from "@/lib/address";
 import { formatPrice } from "@/lib/format";
@@ -293,18 +294,11 @@ export default function CheckoutForm({ user, profile }) {
                 <span className="block text-neutral-500">Pay in cash when your order arrives.</span>
               </span>
             </label>
-            {/* Online payment (SSLCommerz / bKash) is added in the payment step */}
-            <div
-              aria-disabled="true"
-              className="flex items-center gap-4 border border-line p-4 text-neutral-400"
-            >
-              <span className="h-4 w-4 rounded-full border border-neutral-300" />
-              <CreditCard className="h-5 w-5" strokeWidth={1.5} />
-              <span className="text-sm">
-                <span className="block font-medium">Pay online</span>
-                <span className="block">bKash and cards, coming soon.</span>
-              </span>
-            </div>
+            {WHATSAPP_NUMBER && (
+              <p className="text-xs text-neutral-500">
+                After placing the order you can also confirm it with us on WhatsApp.
+              </p>
+            )}
           </div>
         </section>
       </div>
