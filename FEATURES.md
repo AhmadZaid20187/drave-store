@@ -10,6 +10,7 @@
 - Checkout with cash on delivery
 - WhatsApp ordering: order a product, confirm an order, floating chat button
 - My orders with status
+- Forgot password by email
 
 ## Admin
 
@@ -17,6 +18,17 @@
 - Add, edit and delete products
 - Update order status
 - Customer list
+- Edit the homepage hero slides
+
+## Super admin
+
+- Users page: make or remove admins, block or unblock accounts
+- Activity log of those changes
+
+## Site
+
+- SEO: metadata, canonical URLs, sitemap.xml, robots.txt
+- DRAVE-style 404 and error pages
 
 ## Later
 

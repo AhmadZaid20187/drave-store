@@ -16,7 +16,7 @@ export default async function AdminLayout({ children }) {
 
   return (
     <div className="min-h-svh bg-paper">
-      <AdminSidebar user={{ name: user.name, email: user.email }} />
+      <AdminSidebar user={{ name: user.name, email: user.email, role: user.role }} />
       <main className="px-4 py-8 sm:px-8 lg:ml-64 lg:px-12 lg:py-12">
         <div className="mx-auto max-w-[1200px]">{children}</div>
       </main>

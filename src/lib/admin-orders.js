@@ -1,7 +1,7 @@
 import "server-only";
 import { ObjectId } from "mongodb";
 import { DB_NAME, getClient, getDb } from "@/lib/db";
-import { ORDER_STATUSES } from "@/lib/constants";
+import { ADMIN_ROLES, ORDER_STATUSES } from "@/lib/constants";
 import { normalizePhone } from "@/lib/address";
 import { canMoveTo } from "@/lib/order-status";
 import { OrderError, actorOf, restockItems, toPlainOrder } from "@/lib/orders";
@@ -90,7 +90,7 @@ export async function getDashboardStats() {
         { $limit: 12 },
       ])
       .toArray(),
-    db.collection("user").countDocuments({ role: { $ne: "admin" } }),
+    db.collection("user").countDocuments({ role: { $nin: ADMIN_ROLES } }),
   ]);
 
   // Fill the days without sales with 0 so the chart has all 30 bars

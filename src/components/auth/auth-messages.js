@@ -9,6 +9,7 @@ const MESSAGES = {
   INVALID_EMAIL: "Please enter a valid email address.",
   PASSWORD_TOO_SHORT: "Password must be at least 8 characters.",
   PASSWORD_TOO_LONG: "Password is too long.",
+  ACCOUNT_BLOCKED: "This account has been blocked. Please contact DRAVE if you think this is a mistake.",
   INVALID_TOKEN: "This reset link has expired or was already used. Ask for a new one.",
 };
 

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Search, ShoppingBag, User, X } from "lucide-react";
 import { useSession } from "@/lib/auth-client";
+import { isAdminRole } from "@/lib/constants";
 
 // MobileMenu: dark panel that slides in from the right on small screens.
 // With reduced motion it fades in instead of sliding, and links don't stagger.
@@ -129,7 +130,7 @@ export default function MobileMenu({ isOpen, onClose, links, cartCount = 0, onOp
                   <User className="h-4 w-4" strokeWidth={1.5} />
                   {user ? "Account" : "Sign in"}
                 </Link>
-                {user?.role === "admin" && (
+                {isAdminRole(user?.role) && (
                   <Link href="/admin" onClick={onClose} className="hover:text-white">
                     Admin
                   </Link>

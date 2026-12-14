@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { User } from "lucide-react";
 import SignOutButton from "@/components/auth/SignOutButton";
 import { useSession } from "@/lib/auth-client";
+import { isAdminRole } from "@/lib/constants";
 
 // UserMenu: the navbar's account icon.
 // Signed out (or still checking): a link to /signin.
@@ -83,7 +84,7 @@ export default function UserMenu({ className = "" }) {
               <Link href="/account" onClick={close} className={itemClass}>
                 Account
               </Link>
-              {user.role === "admin" && (
+              {isAdminRole(user.role) && (
                 <Link href="/admin" onClick={close} className={itemClass}>
                   Admin
                 </Link>

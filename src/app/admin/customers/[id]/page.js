@@ -31,7 +31,7 @@ export default async function AdminCustomerPage({ params }) {
 
       <header className="mb-8">
         <p className="mb-3 text-[11px] uppercase tracking-[0.3em] text-neutral-400">
-          {customer.role === "admin" ? "Admin account" : "Customer"} · joined {formatDate(customer.createdAt)}
+          {customer.role === "superadmin" ? "Super admin account" : customer.role === "admin" ? "Admin account" : "Customer"} · joined {formatDate(customer.createdAt)}
         </p>
         <h1 className="font-serif text-4xl font-medium text-ink md:text-5xl">{customer.name}</h1>
         <p className="mt-2 break-all text-sm text-neutral-500">

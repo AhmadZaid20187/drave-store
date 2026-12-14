@@ -28,9 +28,9 @@ offering services to small businesses. Read FEATURES.md and PROGRESS.md first.
 ## Structure
 
 - Route groups: src/app/(store) with navbar/footer/cart, src/app/(auth) with none
-- src/app/admin with its own layout and an admin role check
+- src/app/admin with its own layout and an admin role check (Users: super admin only)
 - src/lib/db.js for MongoDB, separate from src/lib/auth.js
-- src/models/ for product, order, user-profile
+- src/models/ for product, order, user-profile, user (role/blocked notes), activity-log, site-settings
 - Homepage parts go in src/components/sections, product parts in
   src/components/product, shared layout parts in src/components/layout,
   shared UI in src/components/ui
@@ -43,21 +43,41 @@ offering services to small businesses. Read FEATURES.md and PROGRESS.md first.
 - Products live in MongoDB with stock, not a hardcoded array
 - The server re-checks prices and stock at checkout. Never trust browser prices
 - No fake WELCOME10 discount. Coupons come later, as real coupons
-- Roles: customer and admin, stored as "role" on the Better Auth user
-  (additionalFields, input: false), not in userProfiles. Make an admin with
-  scripts/make-admin.js. Admin pages and APIs are protected with requireAdmin()
-  (src/lib/session.js); proxy.js only does a quick cookie check
+- Roles: customer (default), admin, superadmin, stored as "role" on the Better
+  Auth user (additionalFields, input: false), not in userProfiles. Lists in
+  src/lib/constants.js (ROLES, ADMIN_ROLES, ASSIGNABLE_ROLES, isAdminRole).
+  Admin pages and APIs use requireAdmin()/getAdmin() (admin or superadmin);
+  /admin/users and its actions use requireSuperAdmin() (src/lib/session.js).
+  proxy.js only does a quick cookie check
+- A super admin is made only with scripts/make-superadmin.js. In /admin/users a
+  super admin can switch customer <-> admin and block/unblock; never themselves,
+  never another super admin, never any other role (checked on the server in
+  src/lib/admin-users.js). Each change ends the user's sessions and is written to
+  the activityLog collection
+- Blocked users ("blocked" on the Better Auth user) can't sign in: a
+  session.create.before hook in src/lib/auth.js refuses it, and getSession()
+  treats them as signed out
 - Email verification must not block sign-in until an email sender exists
 - Wishlist, reviews, coupons are "Later"
 - WhatsApp ordering: links built with buildWhatsAppLink() in src/lib/whatsapp.js,
   number from NEXT_PUBLIC_WHATSAPP_NUMBER (country code, no + or spaces, like
   8801XXXXXXXXX) in .env.local and .env.example. Links open in a new tab with
   rel="noopener noreferrer"
+- Site URL comes from getSiteUrl() in src/lib/site-url.js (BETTER_AUTH_URL, then
+  Vercel's URL). Use it for absolute links; auth trustedOrigins come from the same file
+- Every env var is listed with a comment in .env.example. Add new ones there
+- SEO: every page has metadata (private pages use robots noindex); public
+  pages set alternates.canonical. Update src/app/sitemap.js and robots.js when
+  adding public or private routes
+- /api/db-check works only in development or for admins
+- No console.log in app code (scripts may log). console.error for real errors only
+- package.json is "type": "module"; scripts and config files are ES modules
 
 ## Build order
 
 setup and models, storefront, cart, auth and roles, checkout and orders,
 admin dashboard, payment (COD plus WhatsApp ordering; SSLCommerz or bKash later), deploy and README
+(10a: deploy prep, done; 10b: deploy on Vercel)
 
 ## How to work with me
 

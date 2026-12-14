@@ -5,12 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, GalleryHorizontal, LayoutDashboard, LogOut, Menu, Package, ShoppingBag, Users, X } from "lucide-react";
+import { ArrowLeft, GalleryHorizontal, LayoutDashboard, LogOut, Menu, Package, ShoppingBag, UserCog, Users, X } from "lucide-react";
 import SignOutButton from "@/components/auth/SignOutButton";
 
 // AdminSidebar: dark DRAVE sidebar for /admin. Fixed on large screens; on
 // phones and tablets a top bar with a menu button opens it as a drawer.
 // Only navigation: every admin page checks requireAdmin() on its own.
+// "Users" shows for super admins only (the page itself checks requireSuperAdmin()).
 
 const ITEMS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
@@ -18,6 +19,7 @@ const ITEMS = [
   { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/customers", label: "Customers", icon: Users },
+  { href: "/admin/users", label: "Users", icon: UserCog, superadminOnly: true },
 ];
 
 function isActive(pathname, item) {
@@ -41,7 +43,7 @@ function NavList({ pathname, user, onNavigate }) {
       <nav aria-label="Admin" className="flex-1">
         <p className="mb-4 px-3 text-[10px] uppercase tracking-[0.3em] text-white/40">Manage</p>
         <ul className="space-y-1">
-          {ITEMS.map((item) => {
+          {ITEMS.filter((item) => !item.superadminOnly || user.role === "superadmin").map((item) => {
             const Icon = item.icon;
             if (item.soon) {
               return (

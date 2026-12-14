@@ -15,6 +15,8 @@ import { ShopSkeleton } from "./loading";
 export const metadata = {
   title: "Shop",
   description: "Shop DRAVE streetwear: tees, hoodies, jackets, joggers and accessories.",
+  // Filter and sort URLs (?q=, ?sort=) all point search engines to /shop
+  alternates: { canonical: "/shop" },
 };
 
 export default function ShopPage({ searchParams }) {

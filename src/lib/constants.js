@@ -25,5 +25,17 @@ export const PAYMENT_METHODS = ["cod"];
 
 export const PAYMENT_STATUSES = ["unpaid", "paid", "refunded"];
 
-// Stored on the Better Auth user as "role" (default "customer")
-export const ROLES = ["customer", "admin"];
+// Stored on the Better Auth user as "role" (default "customer").
+// superadmin: everything an admin can do, plus /admin/users (make or remove
+// admins, block accounts). Only scripts/make-superadmin.js can create one.
+export const ROLES = ["customer", "admin", "superadmin"];
+
+// Roles that can open /admin
+export const ADMIN_ROLES = ["admin", "superadmin"];
+
+// The only roles the website can give (super admins are made by the script)
+export const ASSIGNABLE_ROLES = ["customer", "admin"];
+
+export function isAdminRole(role) {
+  return ADMIN_ROLES.includes(role);
+}

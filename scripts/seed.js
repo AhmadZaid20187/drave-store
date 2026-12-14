@@ -13,6 +13,7 @@ import {
   createProductIndexes,
   validateProduct,
 } from "../src/models/product.js";
+import { createActivityLogIndexes } from "../src/models/activity-log.js";
 import { createUserProfileIndexes } from "../src/models/user-profile.js";
 
 const COLORS = {
@@ -171,7 +172,8 @@ async function seed() {
   await createProductIndexes(db);
   await createOrderIndexes(db);
   await createUserProfileIndexes(db);
-  console.log("Indexes ready: products, orders, userProfiles");
+  await createActivityLogIndexes(db);
+  console.log("Indexes ready: products, orders, userProfiles, activityLog");
 
   const result = await db.collection(PRODUCTS).bulkWrite(
     SAMPLE_PRODUCTS.map((product) => ({

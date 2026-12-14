@@ -5,10 +5,11 @@ import { getUserOrders } from "@/lib/orders";
 import { getProfile } from "@/lib/profile";
 import { ORDERS } from "@/models/order";
 import { USER_PROFILES } from "@/models/user-profile";
+import { ADMIN_ROLES } from "@/lib/constants";
 
 // Admin side of customers: list with order totals, and one customer's details.
 // Server only; callers must check requireAdmin() first.
-// Customers are Better Auth users whose role isn't "admin". Orders and
+// Customers are Better Auth users whose role isn't admin or superadmin. Orders and
 // profiles store the user id as a string, so lookups compare it as a string.
 
 export const CUSTOMER_PAGE_SIZE = 20;
@@ -31,7 +32,7 @@ export function parseCustomerFilters(searchParams = {}) {
 // Total spent leaves out cancelled orders. MongoDB does the counting.
 export async function getAdminCustomers({ q, page }) {
   const db = await getDb();
-  const match = { role: { $ne: "admin" } };
+  const match = { role: { $nin: ADMIN_ROLES } };
   if (q) {
     const pattern = { $regex: escapeRegex(q), $options: "i" };
     match.$or = [{ name: pattern }, { email: pattern }];

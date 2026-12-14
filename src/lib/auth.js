@@ -1,8 +1,11 @@
 import { betterAuth } from "better-auth";
+import { ObjectId } from "mongodb";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
+import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { DB_NAME, getMongoClient } from "@/lib/db";
 import { passwordResetEmail, sendEmail } from "@/lib/email";
+import { getSiteUrl, getTrustedOrigins } from "@/lib/site-url";
 
 // Better Auth server config (better-auth 1.7).
 // Uses the same MongoClient as the rest of the app (src/lib/db.js), so there is
@@ -11,15 +14,26 @@ import { passwordResetEmail, sendEmail } from "@/lib/email";
 //
 // Env vars (see .env.example):
 //   BETTER_AUTH_SECRET  random string, at least 32 characters (signs cookies)
-//   BETTER_AUTH_URL     the site's URL, e.g. http://localhost:3000
+//   BETTER_AUTH_URL     the site's URL, e.g. http://localhost:3000 locally and
+//                       https://your-domain.com on Vercel (read via src/lib/site-url.js)
 //   GMAIL_USER, GMAIL_APP_PASSWORD (or RESEND_API_KEY, EMAIL_FROM)  send the
 //                       reset emails; without them the links are printed in
 //                       the dev terminal (src/lib/email.js)
 
 const client = getMongoClient();
 
+// Better Auth's user ids are ObjectIds in MongoDB; hooks get them as strings
+function toObjectId(id) {
+  return ObjectId.isValid(id) ? new ObjectId(id) : id;
+}
+
 export const auth = betterAuth({
   database: mongodbAdapter(client.db(DB_NAME), { client }),
+
+  // Links in emails use baseURL. trustedOrigins: the site URL, Vercel preview
+  // URLs, and localhost while developing (see src/lib/site-url.js)
+  baseURL: getSiteUrl(),
+  trustedOrigins: getTrustedOrigins(),
 
   emailAndPassword: {
     enabled: true,
@@ -42,13 +56,42 @@ export const auth = betterAuth({
 
   user: {
     additionalFields: {
-      // customer | admin. input: false means sign-up and update-user requests
-      // can't set it; only the server (scripts/make-admin.js, admin pages) can.
+      // customer | admin | superadmin. input: false means sign-up and
+      // update-user requests can't set it; only the server can
+      // (/admin/users for customer <-> admin, scripts/make-superadmin.js).
       role: {
         type: "string",
         required: false,
         defaultValue: "customer",
         input: false,
+      },
+      // Set by a super admin in /admin/users. A blocked user can't sign in
+      // (see databaseHooks below); blocking also ends their sessions.
+      blocked: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: false,
+      },
+    },
+  },
+
+  // Every sign-in creates a session: refuse it for blocked accounts
+  databaseHooks: {
+    session: {
+      create: {
+        before: async (session) => {
+          const user = await client
+            .db(DB_NAME)
+            .collection("user")
+            .findOne({ _id: toObjectId(session.userId) }, { projection: { blocked: 1 } });
+          if (user?.blocked) {
+            throw new APIError("FORBIDDEN", {
+              code: "ACCOUNT_BLOCKED",
+              message: "This account has been blocked.",
+            });
+          }
+        },
       },
     },
   },

@@ -112,6 +112,21 @@ export async function getShopCategories() {
   return CATEGORIES.filter((category) => used.includes(category));
 }
 
+// For src/app/sitemap.js: every active product's slug and last change
+export async function getSitemapProducts() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("products");
+
+  const db = await getDb();
+  const products = await db
+    .collection(PRODUCTS)
+    .find({ isActive: true }, { projection: { slug: 1, updatedAt: 1 } })
+    .toArray();
+
+  return products.map((p) => ({ slug: p.slug, updatedAt: p.updatedAt?.toISOString() ?? null }));
+}
+
 // Slugs of all active products, for generateStaticParams on /products/[slug]
 export async function getActiveProductSlugs() {
   "use cache";

@@ -18,10 +18,12 @@
 - Admin Hero editor (/admin/hero, after Overview): edit, reorder, add or remove hero slides (image from a path, allowed link or the photo library, label, 1-2 headline lines, text), live preview, built-in slides as the default
 - Forgot password: "Forgot password?" on /signin, /forgot-password (asks for a link), /reset-password (new password from the emailed link), reset emails sent through Gmail (nodemailer + app password)
 - Step 9: WhatsApp ordering next to cash on delivery. "Order on WhatsApp" on product pages (after size and color), "Confirm on WhatsApp" on the checkout success page and on pending orders, floating chat button on store pages. The "Pay online, coming soon" placeholder was removed; SSLCommerz/bKash moved to Later
+- Step 10a: deploy prep. Clean build and lint (no warnings), "type": "module" in package.json, unused packages removed (mongoose, motion, react-icons), /api/db-check limited to development or admins, .env.example documents every variable, site URL + auth trustedOrigins for localhost, the live URL and Vercel previews, metadataBase + canonicals + share image, sitemap.xml and robots.txt, DRAVE-style site-wide 404 and error pages, README for clients and developers
+- Step 8c: super admin. Roles customer / admin / superadmin; scripts/make-superadmin.js (only way to make one; make-admin.js removed); /admin/users for super admins (search, role and status filters, Make/Remove admin, Block/Unblock with a confirm modal); blocked accounts can't sign in; every change ends the user's sessions and is saved in the activity log shown on the page
 
 ## Now
 
-- Deploy and README
+- Step 10b: deploy on Vercel (Atlas network access, env vars, custom domain)
 
 ## Next
 
@@ -53,7 +55,7 @@
 - src/components/layout/UserMenu.js
 - src/app/(store)/account/layout.js, page.js (placeholder)
 - src/app/admin/layout.js, page.js (placeholder)
-- scripts/make-admin.js: `node --env-file=.env.local scripts/make-admin.js you@email.com [--remove]`
+- scripts/make-admin.js: removed in Step 8c (see make-superadmin.js and /admin/users)
 - .env.example: MONGODB_URI, BETTER_AUTH_SECRET, BETTER_AUTH_URL
 - src/lib/shipping.js (fees), src/lib/address.js (districts, phone, parseAddress), src/lib/order-status.js (labels, badges, canCustomerCancel)
 - src/lib/orders.js: placeOrder, cancelUserOrder, getUserOrders, getUserOrder, getUserOrderByNumber, OrderError
@@ -98,6 +100,25 @@
 - src/lib/email.js: sendEmail() (Gmail, then Resend, else printed in the dev terminal), passwordResetEmail()
 - src/app/(auth)/forgot-password/page.js, reset-password/page.js; src/components/auth/ForgotPasswordForm.js, ResetPasswordForm.js
 
+## Files (Step 8c, super admin)
+
+- src/lib/constants.js: ROLES, ADMIN_ROLES, ASSIGNABLE_ROLES, isAdminRole()
+- src/models/user.js (USERS, roleOf, isAssignableRole), src/models/activity-log.js (ACTIVITY_LOG, labels, validateActivity, indexes)
+- src/lib/session.js: requireAdmin/getAdmin accept admin + superadmin, requireSuperAdmin(); getSession() treats blocked users as signed out
+- src/lib/auth.js: blocked field, session.create.before hook refuses blocked users
+- src/lib/admin-users.js: parseUserFilters, getAdminUsers, getActivityLog, changeUserRole, setUserBlocked, UserAdminError
+- src/app/admin/users/page.js, actions.js, loading.js
+- src/components/admin/UserActions.js, ConfirmDialog.js (reusable confirm modal)
+- scripts/make-superadmin.js: `node --env-file=.env.local scripts/make-superadmin.js you@email.com [--remove]`
+
+## Files (Step 10a, deploy prep)
+
+- src/lib/site-url.js: getSiteUrl(), getTrustedOrigins()
+- src/app/sitemap.js, src/app/robots.js
+- src/app/not-found.js, src/app/error.js, src/components/ui/FullPageMessage.js (dark full-screen message)
+- src/lib/products.js getSitemapProducts()
+- README.md (client and developer guide), .env.example (all variables with comments)
+
 ## Files (Step 9, WhatsApp)
 
 - src/lib/whatsapp.js: WHATSAPP_NUMBER, WHATSAPP_LINK_PROPS, buildWhatsAppLink(), GENERAL_MESSAGE, productOrderMessage(), orderConfirmMessage()
@@ -141,7 +162,7 @@
 - Shipping is not calculated in the cart ("at checkout"); the fee is decided in Step 7
 - Product page on phones shows "Back to shop" instead of the breadcrumb
 - Better Auth uses the same MongoClient as the app (getMongoClient() in db.js). Its collections are user, session, account, verification in the "drave" database
-- Role lives on the Better Auth user (additionalFields role, default "customer", input: false), not in userProfiles. Sign-up requests that send role are ignored (tested). Admins are made with scripts/make-admin.js
+- Role lives on the Better Auth user (additionalFields role, default "customer", input: false), not in userProfiles. Sign-up requests that send role are ignored (tested). Admins were made with scripts/make-admin.js until Step 8c; now a super admin does it in /admin/users
 - proxy.js only checks that a session cookie exists for /account and /admin. The real checks are requireUser()/requireAdmin() in the layouts and pages
 - /account and /admin use export const instant = false: they depend on who is signed in, so there is no static shell worth showing first
 - Sign-in/up go to ?redirect= only if it is a path on this site (not //, not another domain, not /signin or /signup), otherwise home
@@ -185,6 +206,16 @@
 - Prices in WhatsApp messages are written "3,190 BDT" so they read clearly in any font
 - The floating button lives in the (store) layout, so admin and auth pages never show it. The hero "Scroll" hint moved left to make room
 - Online payment is Later; orders keep paymentMethod ("cod") and paymentStatus for it
+- Super admins are made only by scripts/make-superadmin.js; --remove makes them an admin (a second super admin can then remove admin). More than one super admin is allowed; they can't change each other from the website
+- /admin/users rules, checked on the server in src/lib/admin-users.js: not yourself, never a super admin, only customer <-> admin. Each change runs in a transaction (update with a filter on the state that was checked, delete the user's sessions, insert the log entry)
+- Blocking: "blocked" on the Better Auth user (input: false). A session.create.before hook throws ACCOUNT_BLOCKED, so sign-in fails with a clear message; their sessions are deleted at block time
+- Activity log copies names and emails, so it still reads right after accounts change; entries are never edited
+- Customers page stays read-only and lists everyone who isn't admin or superadmin
+- One site URL helper (src/lib/site-url.js): BETTER_AUTH_URL, else Vercel's production URL, else localhost. Better Auth gets it as baseURL; trustedOrigins add Vercel preview URLs and, in development only, localhost:3000 (so a live BETTER_AUTH_URL locally no longer blocks sign-in)
+- robots.txt blocks /admin, /account, /checkout, /api, /cart and the auth pages. The sitemap has /, /shop and active products only; category filters are left out because /shop is their canonical
+- The site-wide 404 and error pages are dark full-screen panels without the navbar (they sit outside the store layout). Product and order 404s keep their in-store versions
+- The error page shows only a reference (digest), never error details
+- The dev-only email print in src/lib/email.js is the one console.log left in app code, on purpose (it is how reset links work without an email sender)
 
 ## Problems
 
@@ -194,16 +225,15 @@
 - Gmail sending needs 2-Step Verification and an app password; env changes need an npm run dev restart. Gmail allows about 500 emails a day, so switch to Resend with a real domain before launch
 - Env variable is MONGODB_URI (not DB_URI)
 - Old Mongoose data is still in the "test" database; it is unused and can be deleted
-- mongoose is still in package.json but nothing imports it; remove with npm uninstall mongoose
-- Node prints a MODULE_TYPELESS_PACKAGE_JSON warning when running scripts/seed.js; harmless
 - Only t-shirt photos exist, so other sample products reuse them until real photos are added
 - .grain sets position: relative, so it overrides absolute/fixed. Put it on an inner element (fixed in MobileMenu)
 - After re-seeding or editing MongoDB by hand, cached pages show old data. In development: stop npm run dev, delete .next, start again. Built site: up to an hour. The admin dashboard will fix this with updateTag("products")
 - Accordion "Fabric & Care" and "Delivery & Returns" text is generic and the same for every product; replace with real details
-- metadataBase is not set, so share images point at localhost; set the real domain at the deploy step
+- Share images and the sitemap use BETTER_AUTH_URL, so set it to the live domain on Vercel
 - Sold-out sizes are untested in the browser, because no sample variant has 0 stock
 - next build needs MONGODB_URI, because the homepage is prerendered from the database
 - "Easy Returns" text is generic ("Simple exchanges and returns"); replace with the real policy when there is one
-- next.config.mjs imports src/lib/image-hosts.js, which prints a harmless MODULE_TYPELESS_PACKAGE_JSON warning
+- MODULE_TYPELESS_PACKAGE_JSON warnings (next.config importing image-hosts.js, scripts) fixed with "type": "module" in package.json
+- TaskStop/Ctrl+C on npx next start can leave the node process holding the port on Windows; find it with netstat -ano and end it
 - Don't run next build while npm run dev is running; dev can end up serving old output. Stop dev first
 - Commit d7fd57d holds all of Steps 3 and 4a plus .claude/launch.json in one commit
