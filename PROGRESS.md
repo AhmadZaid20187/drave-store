@@ -211,7 +211,7 @@
 - Blocking: "blocked" on the Better Auth user (input: false). A session.create.before hook throws ACCOUNT_BLOCKED, so sign-in fails with a clear message; their sessions are deleted at block time
 - Activity log copies names and emails, so it still reads right after accounts change; entries are never edited
 - Customers page stays read-only and lists everyone who isn't admin or superadmin
-- One site URL helper (src/lib/site-url.js): BETTER_AUTH_URL, else Vercel's production URL, else localhost. Better Auth gets it as baseURL; trustedOrigins add Vercel preview URLs and, in development only, localhost:3000 (so a live BETTER_AUTH_URL locally no longer blocks sign-in)
+- One site URL helper (src/lib/site-url.js): BETTER_AUTH_URL, else Vercel's production URL, else localhost. On Vercel a localhost BETTER_AUTH_URL is ignored (copied from .env.local by mistake), and Vercel's production URL is always a trusted origin too. Nothing else in the code hardcodes a URL Better Auth gets it as baseURL; trustedOrigins add Vercel preview URLs and, in development only, localhost:3000 (so a live BETTER_AUTH_URL locally no longer blocks sign-in)
 - robots.txt blocks /admin, /account, /checkout, /api, /cart and the auth pages. The sitemap has /, /shop and active products only; category filters are left out because /shop is their canonical
 - The site-wide 404 and error pages are dark full-screen panels without the navbar (they sit outside the store layout). Product and order 404s keep their in-store versions
 - The error page shows only a reference (digest), never error details
