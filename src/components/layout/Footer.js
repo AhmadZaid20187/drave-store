@@ -187,7 +187,7 @@ export default function Footer() {
         <div className="flex flex-col items-center justify-between gap-4 pt-8 text-[11px] tracking-wider text-neutral-500 md:flex-row">
           {/* Fixed year: new Date() in a prerendered client component breaks Cache Components */}
           <p>© 2026 DRAVE. All rights reserved.</p>
-          <p className="tracking-[0.2em]">Mad by Zaid</p>
+          <p className="text-xm font-semibold">Mad by <a target="_blank" href="https://www.linkedin.com/in/zaid20187/">Zaid</a></p>
         </div>
       </div>
     </footer>
