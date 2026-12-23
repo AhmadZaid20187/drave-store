@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Search, ShoppingBag, User, X } from "lucide-react";
+import { LogOut, Search, ShoppingBag, User, X } from "lucide-react";
+import SignOutButton from "@/components/auth/SignOutButton";
 import { useSession } from "@/lib/auth-client";
 import { isAdminRole } from "@/lib/constants";
 
@@ -12,7 +13,7 @@ import { isAdminRole } from "@/lib/constants";
 // With reduced motion it fades in instead of sliding, and links don't stagger.
 // Closes on the X button, the backdrop, the Escape key or any link.
 // The Cart button closes the menu and opens the cart drawer.
-// Shows "Account" (and "Admin" for admins) when signed in, "Sign in" otherwise.
+// Shows "Account", "Sign out" (and "Admin" for admins) when signed in, "Sign in" otherwise.
 
 const EASE = [0.25, 0.46, 0.45, 0.94];
 
@@ -120,7 +121,7 @@ export default function MobileMenu({ isOpen, onClose, links, cartCount = 0, onOp
 
               <motion.div
                 {...linkMotion(links.length)}
-                className="relative z-10 flex items-center gap-6 px-8 pb-10 text-[11px] uppercase tracking-[0.2em] text-white/60"
+                className="relative z-10 flex flex-wrap items-center gap-x-6 gap-y-4 px-8 pb-10 text-[11px] uppercase tracking-[0.2em] text-white/60"
               >
                 <Link
                   href={user ? "/account" : "/signin"}
@@ -150,6 +151,15 @@ export default function MobileMenu({ isOpen, onClose, links, cartCount = 0, onOp
                   <ShoppingBag className="h-4 w-4" strokeWidth={1.5} />
                   Cart ({cartCount})
                 </button>
+                {user && (
+                  <SignOutButton
+                    onDone={onClose}
+                    className="flex items-center gap-2 uppercase tracking-[0.2em] hover:text-white disabled:opacity-60"
+                  >
+                    <LogOut className="h-4 w-4" strokeWidth={1.5} />
+                    Sign out
+                  </SignOutButton>
+                )}
               </motion.div>
             </div>
           </motion.div>
