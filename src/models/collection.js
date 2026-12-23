@@ -1,5 +1,6 @@
 import { ObjectId } from "mongodb";
 import { COLLECTION_LIMITS, MAX_COLLECTION_PRODUCTS } from "../lib/constants.js";
+import { checkImage } from "../lib/images.js";
 import { checkTimestamps, isNonEmptyString, isNonNegativeInt } from "./shared.js";
 
 export { COLLECTION_LIMITS, MAX_COLLECTION_PRODUCTS };
@@ -11,7 +12,9 @@ export { COLLECTION_LIMITS, MAX_COLLECTION_PRODUCTS };
 //   name: "Essentials",
 //   slug: "essentials",                  unique, used in the URL
 //   description: "The foundation of ...",
-//   bannerImage: "/assets/hero/hero-2.jpg",  path or allowed https link
+//   bannerImage: { url, publicId },       uploaded: publicId "drave/collections/...";
+//                                         a path or link: publicId null (or a plain
+//                                         string in older documents, still valid)
 //   productIds: [ObjectId, ...],          in display order; products are never
 //                                         deleted with a collection
 //   isActive: true,                       hidden from the store when false
@@ -25,9 +28,6 @@ export const COLLECTIONS = "collections";
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-function isImageUrl(value) {
-  return isNonEmptyString(value) && (value.startsWith("/") || /^https:\/\//.test(value));
-}
 
 // Returns a list of error messages. An empty list means the collection is valid.
 export function validateCollection(collection) {
@@ -48,7 +48,7 @@ export function validateCollection(collection) {
     errors.push(`description must be ${COLLECTION_LIMITS.description} characters or fewer`);
   }
 
-  if (!isImageUrl(collection.bannerImage)) errors.push("bannerImage must be a path or an https link");
+  if (!checkImage(collection.bannerImage, "collections")) errors.push("bannerImage is required (upload an image)");
 
   if (!Array.isArray(collection.productIds)) {
     errors.push("productIds must be a list");

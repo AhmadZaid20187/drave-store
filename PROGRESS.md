@@ -21,6 +21,8 @@
 - Step 10a: deploy prep. Clean build and lint (no warnings), "type": "module" in package.json, unused packages removed (mongoose, motion, react-icons), /api/db-check limited to development or admins, .env.example documents every variable, site URL + auth trustedOrigins for localhost, the live URL and Vercel previews, metadataBase + canonicals + share image, sitemap.xml and robots.txt, DRAVE-style site-wide 404 and error pages, README for clients and developers
 - Step 8c: super admin. Roles customer / admin / superadmin; scripts/make-superadmin.js (only way to make one; make-admin.js removed); /admin/users for super admins (search, role and status filters, Make/Remove admin, Block/Unblock with a confirm modal); blocked accounts can't sign in; every change ends the user's sessions and is saved in the activity log shown on the page
 - Collections: collections in MongoDB (ordered product list, banner, active/featured, position). /collections (dark grain banner cards, clip-path reveal, product counts), /collections/[slug] (banner hero, description, active products in the admin's order, not-found, metadata), featured collections on the homepage under Bestsellers, /admin/collections (list with Active/Featured switches, create/edit form with product search and reorder, delete with a confirm modal; products are never deleted), 2 sample collections in the seed
+- Homepage manager (/admin/homepage, sidebar "Homepage" replaces "Hero"): one card per section (Hero, Benefits, New Arrivals, Bestsellers, Collections, Promo strip, Promo banners) with on/off switch, up/down order (hero stays first) and edit panels (label, title and how many for the product rows and collections; the 4 benefit texts; promo strip lines). The hero slide editor moved to /admin/homepage/hero; /admin/hero redirects there
+- Image upload with Cloudinary: signed uploads (/api/admin/upload-signature, admins only) straight from the browser; ImageUploader with drag and drop, several files, JPG/PNG/WebP up to 5 MB, progress, drag to reorder, remove, first image is the main one; used for product images and collection banners (URL inputs removed). Images saved as { url, publicId }; old URLs keep working. Removed or replaced images, and those of deleted products and collections, are deleted from Cloudinary. Storefront asks Cloudinary for resized WebP/AVIF per place (card, gallery, thumbnail, banner)
 - About page (/about): dark grain hero, brand story with a clip-path photo, values row, stats row (placeholder numbers), Shop + WhatsApp CTA. All text in one ABOUT object at the top of the file
 
 ## Now
@@ -112,6 +114,25 @@
 - src/app/admin/users/page.js, actions.js, loading.js
 - src/components/admin/UserActions.js, ConfirmDialog.js (reusable confirm modal)
 - scripts/make-superadmin.js: `node --env-file=.env.local scripts/make-superadmin.js you@email.com [--remove]`
+
+## Files (Homepage manager)
+
+- src/models/homepage.js: HOMEPAGE_SECTIONS (keys, names, fields, defaults), normalizeSections(), validateHomepageSections()
+- src/lib/homepage.js: getHomepageSections() (cached, tag "homepage"), isHomeHeroActive(), getHomepageSettings(), saveHomepageSections() (conflict check on updatedAt)
+- src/app/admin/homepage/ (page, actions, loading), hero/ moved here; src/app/admin/hero/page.js redirects
+- src/components/admin/HomepageForm.js
+- Homepage sections now take props: Benefits (items), NewArrivals/Bestsellers/FeaturedCollections (label, title, limit), PromoBanners split into PromoMarquee + PromoBanners
+- src/app/(store)/page.js renders sections from the settings; (store)/layout.js passes homeHero to Navbar
+
+## Files (Cloudinary uploads)
+
+- src/lib/images.js (browser + server): toImage(), imageUrl(), checkImage(), cloudinaryUrl(), UPLOAD_FOLDERS, UPLOAD_RULES
+- src/lib/cloudinary.js (server only): signUpload(), destroyImages(); src/lib/image-cleanup.js: deleteUnusedImages()
+- src/app/api/admin/upload-signature/route.js, src/app/admin/upload-actions.js (discard unsaved uploads)
+- src/components/admin/ImageUploader.js; used in ProductForm and CollectionForm
+- src/components/ui/CloudImage.js; used in ProductCard, ProductGallery, CartLine, CheckoutForm, OrderRow, CollectionCard and the collection page
+- Readers changed to imageUrl(): products.js, orders.js, api/cart, collections.js, admin-products.js, admin-collections.js
+- next.config.mjs: res.cloudinary.com only for this site's cloud name
 
 ## Files (Collections and About)
 
@@ -233,6 +254,14 @@
 - With an odd number of collections the first card is wide, so rows stay full (same on the homepage, which shows the first 3 featured by position)
 - The seed adds sample collections only when missing ($setOnInsert), so re-seeding never undoes admin edits to collections
 - About page stats are placeholders; edit ABOUT.stats in src/app/(store)/about/page.js before launch
+- Homepage sections are a fixed list in code; admins choose on/off, order and texts, not new section types. A section added to the code later shows up in saved settings automatically (normalizeSections)
+- Turning the hero off makes the homepage navbar solid with the normal spacer, so content doesn't sit under a see-through header
+- Editing siteSettings by hand doesn't refresh a running dev server (cached for days); saving in /admin/homepage does
+- Uploads are signed for one folder and allowed_formats jpg,png,webp, so Cloudinary itself refuses other files and other folders (tested: changed folder = Invalid Signature, GIF = not allowed). The 5 MB limit is checked in the browser only; Cloudinary's plan limit is the hard cap
+- A signature lasts 1 hour (Cloudinary's rule); the uploader asks for a new one for every batch
+- Image deletes never block or undo a save; a failed delete leaves an unused file and logs console.error. Images an order still shows are never deleted, so order history keeps its pictures
+- An image uploaded and then left unsaved (form closed without saving) stays in Cloudinary unused. Removing it in the form before saving deletes it
+- The hero editor still uses image paths/links (not part of this step)
 - The dev-only email print in src/lib/email.js is the one console.log left in app code, on purpose (it is how reset links work without an email sender)
 
 ## Problems

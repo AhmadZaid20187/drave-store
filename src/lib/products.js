@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/lib/db";
 import { CATEGORIES } from "@/lib/constants";
 import { PRODUCTS } from "@/models/product";
+import { imageUrl } from "@/lib/images";
 
 // Product reads for the store pages. Server only.
 // Results are cached (tag "products") and refreshed hourly, or straight away
@@ -45,7 +46,7 @@ export function toCardProduct(p) {
     category: p.category,
     price: p.price,
     compareAtPrice: p.compareAtPrice ?? null,
-    image: p.images[0],
+    image: imageUrl(p.images[0]),
     colors: p.colors,
   };
 }
@@ -163,7 +164,7 @@ export async function getProductBySlug(slug) {
     category: p.category,
     price: p.price,
     compareAtPrice: p.compareAtPrice ?? null,
-    images: p.images,
+    images: p.images.map(imageUrl).filter(Boolean),
     colors: p.colors,
     sizes: p.sizes,
     variants: p.variants.map(({ size, color, stock }) => ({ size, color, stock })),

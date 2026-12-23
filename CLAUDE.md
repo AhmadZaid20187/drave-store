@@ -30,14 +30,15 @@ offering services to small businesses. Read FEATURES.md and PROGRESS.md first.
 - Route groups: src/app/(store) with navbar/footer/cart, src/app/(auth) with none
 - src/app/admin with its own layout and an admin role check (Users: super admin only)
 - src/lib/db.js for MongoDB, separate from src/lib/auth.js
-- src/models/ for product, order, user-profile, user (role/blocked notes), activity-log, site-settings, collection
+- src/models/ for product, order, user-profile, user (role/blocked notes), activity-log, site-settings, collection, homepage
 - Homepage parts go in src/components/sections, product parts in
   src/components/product, shared layout parts in src/components/layout,
   shared UI in src/components/ui
 - Store URLs: product list /shop (?category=...), product page /products/[slug],
   /collections, /collections/[slug], /about
 - Server components read MongoDB with getDb() directly; cache reads with
-  "use cache" + cacheLife + cacheTag("products") (collections also tag "collections")
+  "use cache" + cacheLife + cacheTag("products") (collections also tag "collections";
+  homepage settings "homepage", hero slides "hero")
 
 ## Decisions (fixes from the old project)
 
@@ -66,6 +67,22 @@ offering services to small businesses. Read FEATURES.md and PROGRESS.md first.
   rel="noopener noreferrer"
 - Site URL comes from getSiteUrl() in src/lib/site-url.js (BETTER_AUTH_URL, then
   Vercel's URL). Use it for absolute links; auth trustedOrigins come from the same file
+- Images: product images and collection banners are uploaded to Cloudinary from
+  the admin (ImageUploader; signed by /api/admin/upload-signature, admin only;
+  the browser uploads straight to Cloudinary). Stored as { url, publicId }; old
+  plain-string URLs stay valid, so read them with toImage()/imageUrl() from
+  src/lib/images.js. Folders drave/products and drave/collections; saved
+  publicIds must match their folder. src/lib/cloudinary.js is server only.
+  Removed images are deleted with deleteUnusedImages() (src/lib/image-cleanup.js),
+  which skips anything a product, collection or order still uses. Storefront
+  images use CloudImage (src/components/ui/CloudImage.js) with a variant (card,
+  gallery, thumb, banner) so Cloudinary resizes them
+- Homepage: /admin/homepage switches each section on/off, orders them (hero
+  always first) and edits their texts; stored in siteSettings _id "homepage"
+  (src/models/homepage.js, src/lib/homepage.js). New homepage sections must be
+  added to HOMEPAGE_SECTIONS and to the SECTIONS map in src/app/(store)/page.js.
+  Hero slides are edited at /admin/homepage/hero (/admin/hero redirects there).
+  With the hero off, the navbar is solid on the homepage (store layout passes homeHero)
 - Every env var is listed with a comment in .env.example. Add new ones there
 - SEO: every page has metadata (private pages use robots noindex); public
   pages set alternates.canonical. Update src/app/sitemap.js and robots.js when

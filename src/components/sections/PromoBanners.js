@@ -3,11 +3,12 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
 
-// PromoBanners: a marquee strip of short promo lines, then two dark grain
-// banners side by side (stacked on phones) linking into the shop.
-// Server component; the banner text fades in with Reveal.
+// Two homepage sections, each switched on/off in /admin/homepage:
+// PromoMarquee: a moving strip of short promo lines (texts from the admin).
+// PromoBanners: two dark grain banners side by side (stacked on phones)
+// linking into the shop. Server components; banner text fades in with Reveal.
 
-const MARQUEE_ITEMS = [
+const DEFAULT_MARQUEE_ITEMS = [
   "Free shipping above ৳5,000",
   "Cash on delivery",
   "New drop live",
@@ -31,9 +32,10 @@ const BANNERS = [
   },
 ];
 
-function Marquee() {
-  // The list is repeated twice and moved -50%, so the loop has no visible seam
-  const items = [...MARQUEE_ITEMS, ...MARQUEE_ITEMS];
+export function PromoMarquee({ items: lines = DEFAULT_MARQUEE_ITEMS }) {
+  if (lines.length === 0) return null;
+  // The list is repeated and moved -50%, so the loop has no visible seam
+  const items = [...lines, ...lines];
 
   return (
     <div className="overflow-hidden border-y border-line bg-bone py-3" aria-label="Store promotions">
@@ -41,7 +43,7 @@ function Marquee() {
         {[...items, ...items].map((item, i) => (
           <li
             key={i}
-            aria-hidden={i >= MARQUEE_ITEMS.length}
+            aria-hidden={i >= lines.length}
             className="flex items-center whitespace-nowrap text-[11px] uppercase tracking-[0.25em] text-ink"
           >
             <span className="mx-8">{item}</span>
@@ -56,8 +58,6 @@ function Marquee() {
 export default function PromoBanners() {
   return (
     <section aria-label="Promotions">
-      <Marquee />
-
       <div className="grid md:grid-cols-2">
         {BANNERS.map((banner) => (
           <Link

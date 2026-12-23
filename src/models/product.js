@@ -1,4 +1,5 @@
 import { CATEGORIES, SIZES } from "../lib/constants.js";
+import { checkImage } from "../lib/images.js";
 import {
   checkTimestamps,
   isNonEmptyString,
@@ -15,7 +16,10 @@ import {
 //   price: 2290,                           BDT, whole taka
 //   compareAtPrice: 2790,                  optional, old price shown crossed out
 //   category: "t-shirts",                  one of CATEGORIES
-//   images: ["/images/products/a.jpg"],    paths or http(s) URLs
+//   images: [{ url, publicId }],           first one is the main image. Uploaded:
+//                                          publicId "drave/products/..."; older
+//                                          plain URLs/paths: publicId null, or a
+//                                          plain string in old documents (still valid)
 //   colors: [{ name: "Black", hex: "#0a0a0a" }],
 //   sizes: ["S", "M", "L"],
 //   variants: [{ size: "M", color: "Black", stock: 10 }],  one per size + color
@@ -31,12 +35,6 @@ export const PRODUCTS = "products";
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const HEX_PATTERN = /^#[0-9a-fA-F]{6}$/;
 
-function isImageUrl(value) {
-  return (
-    isNonEmptyString(value) &&
-    (value.startsWith("/") || /^https?:\/\//.test(value))
-  );
-}
 
 // Returns a list of error messages. An empty list means the product is valid.
 export function validateProduct(product) {
@@ -74,8 +72,8 @@ export function validateProduct(product) {
 
   if (!Array.isArray(product.images) || product.images.length === 0) {
     errors.push("add at least one image");
-  } else if (!product.images.every(isImageUrl)) {
-    errors.push("each image must be a /path or an http(s) URL");
+  } else if (!product.images.every((img) => checkImage(img, "products"))) {
+    errors.push("each image must be an upload in drave/products, a /path or an allowed https URL");
   }
 
   const colorNames = [];

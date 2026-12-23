@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, Check, ImageOff, Plus, Search, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Plus, Search, X } from "lucide-react";
 import { saveCollectionAction, searchCollectionProductsAction } from "@/app/admin/collections/actions";
 import { formatPrice } from "@/lib/format";
-import { IMAGE_HOSTS, isAllowedImageUrl } from "@/lib/image-hosts";
+import ImageUploader from "@/components/admin/ImageUploader";
 import { slugify } from "@/lib/slug";
 import { COLLECTION_LIMITS, MAX_COLLECTION_PRODUCTS } from "@/lib/constants";
 
@@ -50,26 +50,6 @@ function HiddenBadge() {
     <span className="ml-2 bg-neutral-100 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.15em] text-neutral-500">
       Hidden
     </span>
-  );
-}
-
-// --- Banner preview ---
-
-function BannerPreview({ src }) {
-  const [broken, setBroken] = useState("");
-  if (!src) return null;
-  if (!isAllowedImageUrl(src) || broken === src) {
-    return (
-      <div className="mt-3 flex aspect-[21/9] flex-col items-center justify-center gap-2 bg-neutral-100 text-xs text-red-600">
-        <ImageOff className="h-5 w-5" strokeWidth={1.5} />
-        Can&apos;t show this image
-      </div>
-    );
-  }
-  return (
-    <div className="relative mt-3 aspect-[21/9] overflow-hidden bg-ink">
-      <Image src={src} alt="" fill sizes="600px" unoptimized className="object-cover" onError={() => setBroken(src)} />
-    </div>
   );
 }
 
@@ -255,13 +235,14 @@ export default function CollectionForm({ collection, nextSortOrder = 0 }) {
     name: collection?.name ?? "",
     slug: collection?.slug ?? "",
     description: collection?.description ?? "",
-    bannerImage: collection?.bannerImage ?? "",
     sortOrder: String(collection?.sortOrder ?? nextSortOrder),
     isActive: collection?.isActive ?? true,
     isFeatured: collection?.isFeatured ?? false,
   });
   const [slugEdited, setSlugEdited] = useState(isEdit);
   const [products, setProducts] = useState(collection?.products ?? []);
+  const [banner, setBanner] = useState(collection?.bannerImage ?? null); // { url, publicId }
+  const [uploading, setUploading] = useState(false);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState(null); // { type: "error" | "ok" | "conflict", text }
   const [updatedAt, setUpdatedAt] = useState(collection?.updatedAt);
@@ -286,9 +267,9 @@ export default function CollectionForm({ collection, nextSortOrder = 0 }) {
 
   function submit(event) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || uploading) return;
 
-    const payload = { ...values, productIds: products.map((p) => p.id) };
+    const payload = { ...values, bannerImage: banner, productIds: products.map((p) => p.id) };
 
     startTransition(async () => {
       const result = await saveCollectionAction({ id: collection?.id, input: payload, updatedAt });
@@ -413,29 +394,24 @@ export default function CollectionForm({ collection, nextSortOrder = 0 }) {
 
           <section className={section}>
             <h2 className={sectionTitle}>Banner image</h2>
-            <label htmlFor="bannerImage" className={label}>
-              Image URL
-            </label>
-            <input
-              id="bannerImage"
-              value={values.bannerImage}
-              maxLength={500}
+            <ImageUploader
+              value={banner ? [banner] : []}
+              folder="collections"
+              max={1}
+              label="Banner image"
               disabled={pending}
-              placeholder="/assets/hero/hero-2.jpg"
-              onChange={(event) => set("bannerImage", event.target.value.trim())}
-              aria-invalid={Boolean(err("bannerImage"))}
-              aria-describedby={err("bannerImage") ? "banner-error" : "banner-help"}
-              className={`${input} ${borderFor(err("bannerImage"))}`}
+              error={err("bannerImage")}
+              onBusyChange={setUploading}
+              onChange={(update) => {
+                setBanner((prev) => {
+                  const next = typeof update === "function" ? update(prev ? [prev] : []) : update;
+                  return next[0] ?? null;
+                });
+                setErrors((prev) => ({ ...prev, bannerImage: undefined }));
+                setStatus(null);
+              }}
             />
-            {err("bannerImage") ? (
-              <FieldError id="banner-error" error={err("bannerImage")} />
-            ) : (
-              <p id="banner-help" className="mt-2 text-xs text-neutral-500">
-                A wide photo works best. Use an /assets/... or /images/... path, or an https link from{" "}
-                {IMAGE_HOSTS.join(", ")}.
-              </p>
-            )}
-            <BannerPreview src={values.bannerImage} />
+            <p className="mt-3 text-xs text-neutral-500">A wide photo works best (it is shown about 21:9).</p>
           </section>
 
           <section className={section}>
@@ -515,10 +491,10 @@ export default function CollectionForm({ collection, nextSortOrder = 0 }) {
 
           <button
             type="submit"
-            disabled={pending}
+            disabled={pending || uploading}
             className="h-12 w-full bg-ink text-[11px] font-medium uppercase tracking-[0.2em] text-white transition-colors hover:bg-ink-3 disabled:opacity-60"
           >
-            {pending ? "Saving…" : isEdit ? "Save changes" : "Create collection"}
+            {uploading ? "Uploading image…" : pending ? "Saving…" : isEdit ? "Save changes" : "Create collection"}
           </button>
         </aside>
       </div>

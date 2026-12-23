@@ -16,7 +16,7 @@ import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 // The transparent navbar sits on top of it. Each slide crossfades with a slow
 // zoom, the headline lines slide up one after another, and the image drifts
 // on scroll (parallax). With reduced motion: no autoplay, zoom or parallax.
-// Slides come from the server (edited in /admin/hero), see HeroSection.js.
+// Slides come from the server (edited in /admin/homepage/hero), see HeroSection.js.
 
 const SLIDE_DURATION = 6000;
 const EASE = [0.25, 0.46, 0.45, 0.94];

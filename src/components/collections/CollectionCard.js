@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import CloudImage from "@/components/ui/CloudImage";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
@@ -40,7 +40,8 @@ export default function CollectionCard({ collection, index = 0, size = "default"
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.9, delay: (index % 3) * 0.1 + 0.1, ease: EASE }}
           >
-            <Image
+            <CloudImage
+              variant="banner"
               src={collection.bannerImage}
               alt=""
               fill

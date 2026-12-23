@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, GalleryHorizontal, Layers, LayoutDashboard, LogOut, Menu, Package, ShoppingBag, UserCog, Users, X } from "lucide-react";
+import { ArrowLeft, LayoutTemplate, Layers, LayoutDashboard, LogOut, Menu, Package, ShoppingBag, UserCog, Users, X } from "lucide-react";
 import SignOutButton from "@/components/auth/SignOutButton";
 
 // AdminSidebar: dark DRAVE sidebar for /admin. Fixed on large screens; on
@@ -15,7 +15,7 @@ import SignOutButton from "@/components/auth/SignOutButton";
 
 const ITEMS = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
-  { href: "/admin/hero", label: "Hero", icon: GalleryHorizontal },
+  { href: "/admin/homepage", label: "Homepage", icon: LayoutTemplate },
   { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/collections", label: "Collections", icon: Layers },

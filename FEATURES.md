@@ -18,8 +18,10 @@
 
 - Overview: sales, orders, low stock
 - Add, edit and delete products
+- Upload product photos and collection banners (drag and drop, reorder; stored on Cloudinary)
 - Update order status
 - Customer list
+- Homepage manager: turn sections on or off, reorder them, edit titles, counts, benefits and promo lines
 - Edit the homepage hero slides
 - Collections: create, edit, reorder products, show/hide, feature on the homepage, delete
 

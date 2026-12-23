@@ -6,6 +6,7 @@ import { shippingFeeFor } from "@/lib/shipping";
 import { addAddress } from "@/lib/profile";
 import { COUNTERS, ORDERS, validateOrder } from "@/models/order";
 import { PRODUCTS } from "@/models/product";
+import { imageUrl } from "@/lib/images";
 
 // Orders: placing, reading and cancelling. Server only.
 //
@@ -109,7 +110,7 @@ export async function placeOrder({ user, items, address, note, saveAddress, requ
       productId: product._id,
       slug: product.slug,
       name: product.name,
-      image: product.images[0] ?? null,
+      image: imageUrl(product.images[0]),
       price: product.price,
       size: line.size,
       color: line.color,

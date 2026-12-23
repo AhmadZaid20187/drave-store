@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/lib/db";
+import { imageUrl } from "@/lib/images";
 import { CARD_FIELDS, toCardProduct } from "@/lib/products";
 import { COLLECTIONS } from "@/models/collection";
 import { PRODUCTS } from "@/models/product";
@@ -38,7 +39,7 @@ async function listCollections(match, limit) {
     name: c.name,
     slug: c.slug,
     description: c.description,
-    bannerImage: c.bannerImage,
+    bannerImage: imageUrl(c.bannerImage),
     productCount: c.productCount,
   }));
 }
@@ -100,7 +101,7 @@ export async function getCollectionBySlug(slug) {
     name: collection.name,
     slug: collection.slug,
     description: collection.description,
-    bannerImage: collection.bannerImage,
+    bannerImage: imageUrl(collection.bannerImage),
     products,
   };
 }

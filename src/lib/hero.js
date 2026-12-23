@@ -10,7 +10,7 @@ import {
   validateHeroSlides,
 } from "@/models/site-settings";
 
-// Homepage hero slides. Saved by admins in /admin/hero, stored in the
+// Homepage hero slides. Saved by admins in /admin/homepage/hero, stored in the
 // siteSettings collection. Until the first save the built-in defaults show.
 
 function toSlides(doc) {

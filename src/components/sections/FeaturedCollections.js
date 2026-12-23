@@ -7,8 +7,9 @@ import { getFeaturedCollections } from "@/lib/collections";
 // FeaturedCollections: up to 3 collections ticked "Feature on the homepage"
 // in the admin, under Bestsellers. One or three: the first one is wide;
 // two: side by side. Nothing renders when none are featured.
-export default async function FeaturedCollections() {
-  const collections = await getFeaturedCollections(3);
+// Texts and how many (1-3) come from /admin/homepage.
+export default async function FeaturedCollections({ label = "Curated", title = "Collections", limit = 3 }) {
+  const collections = await getFeaturedCollections(limit);
   if (collections.length === 0) return null;
 
   return (
@@ -16,9 +17,9 @@ export default async function FeaturedCollections() {
       <div className="container-drave">
         <div className="mb-12 flex items-end justify-between gap-6">
           <Reveal>
-            <p className="mb-2 text-[11px] uppercase tracking-[0.25em] text-neutral-400">Curated</p>
+            {label && <p className="mb-2 text-[11px] uppercase tracking-[0.25em] text-neutral-400">{label}</p>}
             <h2 id="featured-collections-title" className="font-serif text-4xl font-medium text-ink md:text-5xl">
-              Collections
+              {title}
             </h2>
           </Reveal>
 

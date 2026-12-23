@@ -1,21 +1,21 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, ExternalLink, ImageOff, Plus, Trash2, X } from "lucide-react";
+import { ExternalLink, Plus, Trash2, X } from "lucide-react";
 import { saveProductAction } from "@/app/admin/products/actions";
 import { formatCategory } from "@/lib/format";
-import { IMAGE_HOSTS, isAllowedImageUrl } from "@/lib/image-hosts";
+import ImageUploader from "@/components/admin/ImageUploader";
+import { MAX_PRODUCT_IMAGES as MAX_IMAGES } from "@/lib/constants";
 import { slugify } from "@/lib/slug";
 
 // ProductForm: one form for creating and editing a product.
 // The server checks everything again (validateProduct in src/models/product.js)
 // and sends back errors per field, which show under each field here.
 //
-// Images are a list of URLs for now. ImagesField is the only part that knows
-// that, so it can be swapped for a real uploader later.
+// Images are uploaded to Cloudinary by ImageUploader and saved as
+// { url, publicId }. Older products with plain image URLs show and save as before.
 
 const label = "mb-2 block text-[11px] font-medium uppercase tracking-[0.2em] text-ink";
 const input =
@@ -34,137 +34,6 @@ function FieldError({ id, error }) {
 
 function borderFor(error) {
   return error ? "border-red-400" : "border-neutral-300";
-}
-
-// --- Images (swap this part for an uploader later) ---
-
-function ImagesField({ images, onChange, error, disabled }) {
-  const [url, setUrl] = useState("");
-  const [urlError, setUrlError] = useState("");
-  const [broken, setBroken] = useState({});
-
-  function add() {
-    const value = url.trim();
-    if (!value) return;
-    if (!isAllowedImageUrl(value)) {
-      setUrlError(`Use a /images/... path or an https link from: ${IMAGE_HOSTS.join(", ")}.`);
-      return;
-    }
-    if (images.includes(value)) {
-      setUrlError("This image is already in the list.");
-      return;
-    }
-    onChange([...images, value]);
-    setUrl("");
-    setUrlError("");
-  }
-
-  function move(from, to) {
-    const next = [...images];
-    const [item] = next.splice(from, 1);
-    next.splice(to, 0, item);
-    onChange(next);
-  }
-
-  return (
-    <div>
-      {images.length > 0 && (
-        <ul className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {images.map((src, i) => (
-            <li key={src} className="border border-line">
-              <div className="relative aspect-[4/5] bg-neutral-100">
-                {broken[src] || !isAllowedImageUrl(src) ? (
-                  <div className="flex h-full flex-col items-center justify-center gap-2 p-2 text-center text-[11px] text-red-600">
-                    <ImageOff className="h-5 w-5" strokeWidth={1.5} />
-                    Can&apos;t show this image
-                  </div>
-                ) : (
-                  <Image
-                    src={src}
-                    alt=""
-                    fill
-                    sizes="200px"
-                    unoptimized
-                    className="object-cover"
-                    onError={() => setBroken((prev) => ({ ...prev, [src]: true }))}
-                  />
-                )}
-                {i === 0 && (
-                  <span className="absolute left-2 top-2 bg-ink px-2 py-1 text-[9px] uppercase tracking-[0.2em] text-white">
-                    Main
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center justify-between gap-1 px-1 py-1">
-                <button
-                  type="button"
-                  disabled={disabled || i === 0}
-                  onClick={() => move(i, i - 1)}
-                  aria-label={`Move image ${i + 1} earlier`}
-                  className="flex h-8 w-8 items-center justify-center text-neutral-500 hover:text-ink disabled:opacity-30"
-                >
-                  <ArrowUp className="h-3.5 w-3.5 -rotate-90" strokeWidth={1.5} />
-                </button>
-                <button
-                  type="button"
-                  disabled={disabled || i === images.length - 1}
-                  onClick={() => move(i, i + 1)}
-                  aria-label={`Move image ${i + 1} later`}
-                  className="flex h-8 w-8 items-center justify-center text-neutral-500 hover:text-ink disabled:opacity-30"
-                >
-                  <ArrowDown className="h-3.5 w-3.5 -rotate-90" strokeWidth={1.5} />
-                </button>
-                <button
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => onChange(images.filter((_, j) => j !== i))}
-                  aria-label={`Remove image ${i + 1}`}
-                  className="flex h-8 w-8 items-center justify-center text-neutral-500 hover:text-red-700"
-                >
-                  <X className="h-4 w-4" strokeWidth={1.5} />
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-
-      <div className="flex gap-2">
-        <label htmlFor="image-url" className="sr-only">
-          Image URL
-        </label>
-        <input
-          id="image-url"
-          value={url}
-          onChange={(event) => {
-            setUrl(event.target.value);
-            setUrlError("");
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault();
-              add();
-            }
-          }}
-          disabled={disabled}
-          placeholder="/images/products/name.jpg or https://…"
-          className={`${input} ${borderFor(urlError || error)}`}
-        />
-        <button
-          type="button"
-          onClick={add}
-          disabled={disabled}
-          className="flex h-12 shrink-0 items-center gap-2 border border-ink px-4 text-[11px] font-medium uppercase tracking-[0.2em] text-ink hover:bg-ink hover:text-white"
-        >
-          <Plus className="h-4 w-4" strokeWidth={1.5} /> Add
-        </button>
-      </div>
-      <p className="mt-2 text-xs text-neutral-500">
-        The first image is the main one (shop cards and sharing). Allowed hosts: {IMAGE_HOSTS.join(", ")}.
-      </p>
-      <FieldError error={urlError || error} />
-    </div>
-  );
 }
 
 // --- Colors x sizes stock grid ---
@@ -340,6 +209,7 @@ export default function ProductForm({ product, categories, sizes: allSizes }) {
   });
   const [slugEdited, setSlugEdited] = useState(isEdit);
   const [images, setImages] = useState(product?.images ?? []);
+  const [uploading, setUploading] = useState(false);
   const [sizes, setSizes] = useState(product?.sizes ?? ["S", "M", "L", "XL"]);
   const [colors, setColors] = useState(() =>
     (product?.colors ?? [{ name: "Black", hex: "#0a0a0a" }]).map((c, i) => ({ key: `c${i}`, name: c.name, hex: c.hex }))
@@ -376,7 +246,7 @@ export default function ProductForm({ product, categories, sizes: allSizes }) {
 
   function submit(event) {
     event.preventDefault();
-    if (pending) return;
+    if (pending || uploading) return;
 
     // The grid is keyed by row; the server wants "Color name|Size"
     const stockByName = {};
@@ -527,15 +397,22 @@ export default function ProductForm({ product, categories, sizes: allSizes }) {
 
           <section className={section}>
             <h2 className={sectionTitle}>Images</h2>
-            <ImagesField
-              images={images}
+            <ImageUploader
+              value={images}
+              folder="products"
+              max={MAX_IMAGES}
+              label="Product images"
               disabled={pending}
               error={err("images")}
-              onChange={(next) => {
-                setImages(next);
+              onBusyChange={setUploading}
+              onChange={(update) => {
+                setImages(update);
                 clearError("images");
               }}
             />
+            <p className="mt-3 text-xs text-neutral-500">
+              The first image is the main one (shop cards and sharing). Drag to reorder.
+            </p>
           </section>
 
           <section className={section}>
@@ -659,10 +536,10 @@ export default function ProductForm({ product, categories, sizes: allSizes }) {
           <div className="space-y-3">
             <button
               type="submit"
-              disabled={pending}
+              disabled={pending || uploading}
               className="h-12 w-full bg-ink text-[11px] font-medium uppercase tracking-[0.2em] text-white transition-colors hover:bg-ink-3 disabled:opacity-60"
             >
-              {pending ? "Saving…" : isEdit ? "Save changes" : "Create product"}
+              {uploading ? "Uploading images…" : pending ? "Saving…" : isEdit ? "Save changes" : "Create product"}
             </button>
             {isEdit && product.isActive && (
               <Link

@@ -30,10 +30,11 @@ an admin dashboard. Built with Next.js and MongoDB, ready to deploy on Vercel.
   a 30-day sales chart and low-stock warnings
 - Manage orders: search by order number or phone, move them through
   Pending, Confirmed, Shipped and Delivered, or cancel (stock goes back automatically)
-- Add and edit products: photos, price and sale price, and stock per color and size;
+- Add and edit products: upload photos by drag and drop, price and sale price, and stock per color and size;
   mark them as New Arrival or Bestseller, or hide them from the shop
 - See every customer with their order count and total spent
-- Change the homepage slider (photos, headlines and text) without a developer
+- Manage the homepage: switch sections on or off, change their order and texts,
+  and edit the slider (photos, headlines and text) without a developer
 - Build collections: pick and order products, set a banner, show or hide them,
   and feature them on the homepage
 
@@ -138,6 +139,7 @@ All of them are listed with comments in `.env.example`.
 | `BETTER_AUTH_URL` | yes | The site's URL, no trailing slash: `http://localhost:3000` locally, `https://your-domain.com` live |
 | `GMAIL_USER`, `GMAIL_APP_PASSWORD` | for emails | Gmail address and a Google app password; sends password reset emails |
 | `RESEND_API_KEY`, `EMAIL_FROM` | for emails | Alternative to Gmail for a live shop with its own domain |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | for uploads | Cloudinary account (Settings > API Keys) for product and collection images. The secret stays on the server |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | optional | Shop WhatsApp number like `8801712345678`. Empty hides the WhatsApp buttons |
 
 Without an email sender, password reset emails are printed in the terminal

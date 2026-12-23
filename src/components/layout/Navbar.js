@@ -36,7 +36,7 @@ function useScrolled(offset = 20) {
 
 const iconButton = "p-1 transition-opacity duration-300 hover:opacity-60";
 
-export default function Navbar({ announcement }) {
+export default function Navbar({ announcement, homeHero = true }) {
   const pathname = usePathname();
   const isScrolled = useScrolled();
   const shouldReduce = useReducedMotion();
@@ -44,7 +44,8 @@ export default function Navbar({ announcement }) {
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const { itemCount, openCart } = useCart();
 
-  const isHome = pathname === "/";
+  // See-through only on the homepage, over the hero (it can be switched off in the admin)
+  const isHome = pathname === "/" && homeHero;
   const isTransparent = isHome && !isScrolled;
 
   // Links fade down one by one when the page first loads

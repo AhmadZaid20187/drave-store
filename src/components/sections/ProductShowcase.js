@@ -14,7 +14,7 @@ export default function ProductShowcase({ id, label, title, products, href = "/s
       <div className="container-drave">
         <div className="mb-12 flex items-end justify-between gap-6">
           <Reveal>
-            <p className="mb-2 text-[11px] uppercase tracking-[0.25em] text-neutral-400">{label}</p>
+            {label && <p className="mb-2 text-[11px] uppercase tracking-[0.25em] text-neutral-400">{label}</p>}
             <h2 id={id} className="font-serif text-4xl font-medium text-ink md:text-5xl">
               {title}
             </h2>

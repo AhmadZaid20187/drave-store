@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import CloudImage from "@/components/ui/CloudImage";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { Minus, Plus, Trash2 } from "lucide-react";
@@ -34,7 +34,8 @@ export default function CartLine({ line, onNavigate, large = false }) {
       {/* Image */}
       <div className={`relative shrink-0 overflow-hidden bg-neutral-100 ${imageSize}`}>
         {line.loaded && line.image && (
-          <Image
+          <CloudImage
+            variant="thumb"
             src={line.image}
             alt={line.name}
             fill

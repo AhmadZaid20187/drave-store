@@ -1,8 +1,9 @@
 import "server-only";
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/db";
-import { CATEGORIES, SIZES } from "@/lib/constants";
-import { isAllowedImageUrl } from "@/lib/image-hosts";
+import { CATEGORIES, MAX_PRODUCT_IMAGES, SIZES } from "@/lib/constants";
+import { deleteUnusedImages } from "@/lib/image-cleanup";
+import { checkImage, imageUrl, toImage } from "@/lib/images";
 import { LOW_STOCK_LIMIT } from "@/lib/admin-orders";
 import { slugify } from "@/lib/slug";
 import { COLLECTIONS } from "@/models/collection";
@@ -13,7 +14,7 @@ import { PRODUCTS, productErrorFields, validateProduct } from "@/models/product"
 // Every page and action that calls these must check requireAdmin()/getAdmin() first.
 
 export const PRODUCT_PAGE_SIZE = 20;
-export const MAX_IMAGES = 8;
+export const MAX_IMAGES = MAX_PRODUCT_IMAGES;
 export const MAX_COLORS = 10;
 const MAX_STOCK = 100000;
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -101,7 +102,8 @@ export async function getAdminProducts({ q, category, status, page }) {
 
   const total = result.total[0]?.count ?? 0;
   const pages = Math.max(1, Math.ceil(total / PRODUCT_PAGE_SIZE));
-  return { products: result.rows, total, page: Math.min(page, pages), pages };
+  const products = result.rows.map((row) => ({ ...row, image: imageUrl(row.image) }));
+  return { products, total, page: Math.min(page, pages), pages };
 }
 
 // --- One product ---
@@ -125,7 +127,7 @@ export async function getAdminProduct(id) {
     category: p.category,
     price: p.price,
     compareAtPrice: p.compareAtPrice ?? null,
-    images: p.images,
+    images: p.images.map(toImage).filter(Boolean),
     colors: p.colors,
     sizes: p.sizes,
     variants: p.variants.map(({ size, color, stock }) => ({ size, color, stock })),
@@ -154,13 +156,15 @@ function buildProduct(input) {
   const name = text(input?.name, 120);
   const slug = slugify(text(input?.slug, 120) || name);
 
-  const images = Array.isArray(input?.images)
-    ? [...new Set(input.images.map((url) => text(url, 500)).filter(Boolean))]
-    : [];
+  // Uploaded ({ url, publicId }) or older plain URLs; stored as { url, publicId }
+  const seen = new Set();
+  const images = (Array.isArray(input?.images) ? input.images : [])
+    .slice(0, MAX_IMAGES + 1)
+    .map(toImage)
+    .filter((img) => img && !seen.has(img.url) && seen.add(img.url));
   if (images.length > MAX_IMAGES) fieldErrors.images = `Use ${MAX_IMAGES} images or fewer.`;
-  const badImage = images.find((url) => !isAllowedImageUrl(url));
-  if (badImage) {
-    fieldErrors.images = `"${badImage.slice(0, 60)}" can't be used. Use a /images/... path or an https link from an allowed image host.`;
+  if (images.some((img) => !checkImage(img, "products"))) {
+    fieldErrors.images = "One of the images can't be used. Remove it and upload it again.";
   }
 
   const colors = (Array.isArray(input?.colors) ? input.colors : []).slice(0, MAX_COLORS + 1).map((c) => ({
@@ -246,7 +250,7 @@ export async function saveProduct({ id, input, updatedAt }) {
       return { id: insertedId.toString(), slug: product.slug, oldSlug: null };
     }
 
-    const before = await products.findOne({ _id: new ObjectId(id) }, { projection: { slug: 1, updatedAt: 1 } });
+    const before = await products.findOne({ _id: new ObjectId(id) }, { projection: { slug: 1, updatedAt: 1, images: 1 } });
     if (!before) throw new ProductError("Product not found.", { code: "NOT_FOUND" });
 
     const unset = product.compareAtPrice === undefined ? { $unset: { compareAtPrice: "" } } : {};
@@ -260,6 +264,10 @@ export async function saveProduct({ id, input, updatedAt }) {
         { code: "CONFLICT" }
       );
     }
+    // Images taken out of this product are deleted from Cloudinary (if nothing else uses them)
+    const kept = new Set(product.images.map((img) => img.publicId));
+    await deleteUnusedImages(before.images.map((img) => toImage(img)?.publicId).filter((pid) => pid && !kept.has(pid)));
+
     return { id, slug: product.slug, oldSlug: before.slug };
   } catch (error) {
     if (error?.code === 11000) {
@@ -281,7 +289,7 @@ export async function deleteOrHideProduct(id) {
   const db = await getDb();
   const _id = new ObjectId(id);
 
-  const product = await db.collection(PRODUCTS).findOne({ _id }, { projection: { slug: 1 } });
+  const product = await db.collection(PRODUCTS).findOne({ _id }, { projection: { slug: 1, images: 1 } });
   if (!product) throw new ProductError("Product not found.", { code: "NOT_FOUND" });
 
   const orderCount = await db.collection(ORDERS).countDocuments({ "items.productId": _id });
@@ -293,5 +301,7 @@ export async function deleteOrHideProduct(id) {
   await db.collection(PRODUCTS).deleteOne({ _id });
   // Take it out of any collection too (collections themselves stay)
   await db.collection(COLLECTIONS).updateMany({ productIds: _id }, { $pull: { productIds: _id }, $set: { updatedAt: new Date() } });
+  // Its uploaded images go too. Hidden products keep theirs (old orders show them).
+  await deleteUnusedImages(product.images.map((img) => toImage(img)?.publicId));
   return { deleted: true, slug: product.slug };
 }

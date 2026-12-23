@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import CloudImage from "@/components/ui/CloudImage";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { formatPrice } from "@/lib/format";
@@ -27,7 +27,8 @@ export default function ProductCard({ product, index = 0 }) {
           transition={{ duration: 0.9, delay: (index % 4) * 0.1, ease: EASE }}
           className="relative mb-4 aspect-[3/4] overflow-hidden bg-neutral-100"
         >
-          <Image
+          <CloudImage
+            variant="card"
             src={product.image}
             alt={product.name}
             fill

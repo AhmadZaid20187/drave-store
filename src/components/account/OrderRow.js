@@ -1,4 +1,4 @@
-import Image from "next/image";
+import CloudImage from "@/components/ui/CloudImage";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { formatDate, formatPrice } from "@/lib/format";
@@ -22,7 +22,7 @@ export default function OrderRow({ order }) {
               key={i}
               className="relative h-16 w-12 overflow-hidden border-2 border-paper bg-neutral-100"
             >
-              {item.image && <Image src={item.image} alt="" fill sizes="48px" className="object-cover" />}
+              {item.image && <CloudImage variant="thumb" src={item.image} alt="" fill sizes="48px" className="object-cover" />}
             </div>
           ))}
         </div>

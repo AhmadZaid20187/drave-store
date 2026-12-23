@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/db";
 import { MAX_CART_LINES, isValidCartItem } from "@/lib/cart";
 import { PRODUCTS } from "@/models/product";
+import { imageUrl } from "@/lib/images";
 
 // POST /api/cart
 // Body: { items: [{ productId, size, color, quantity }] }
@@ -74,7 +75,7 @@ export async function POST(request) {
       const details = {
         name: product.name,
         slug: product.slug,
-        image: product.images[0] ?? null,
+        image: imageUrl(product.images[0]),
         price: product.price,
       };
 

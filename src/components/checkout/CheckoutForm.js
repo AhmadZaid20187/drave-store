@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
+import CloudImage from "@/components/ui/CloudImage";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Banknote, Lock, ShoppingBag } from "lucide-react";
@@ -312,7 +312,7 @@ export default function CheckoutForm({ user, profile }) {
             <li key={line.key} className="flex gap-4">
               <div className="relative h-20 w-16 shrink-0 overflow-hidden bg-neutral-100">
                 {line.loaded && line.image && (
-                  <Image src={line.image} alt="" fill sizes="64px" className="object-cover" />
+                  <CloudImage variant="thumb" src={line.image} alt="" fill sizes="64px" className="object-cover" />
                 )}
                 <span className="absolute -right-0 -top-0 flex h-5 min-w-5 items-center justify-center bg-ink px-1 text-[10px] text-white">
                   {line.quantity}

@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import Image from "next/image";
+import CloudImage from "@/components/ui/CloudImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
@@ -56,7 +56,8 @@ async function CollectionContent({ params }) {
     <div className="pb-24">
       {/* Banner hero */}
       <section aria-labelledby="collection-title" className="relative h-[62svh] min-h-[420px] overflow-hidden bg-ink text-white">
-        <Image
+        <CloudImage
+          variant="banner"
           src={collection.bannerImage}
           alt=""
           fill

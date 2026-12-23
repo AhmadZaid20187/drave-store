@@ -1,7 +1,8 @@
 import "server-only";
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/db";
-import { isAllowedImageUrl, IMAGE_HOSTS } from "@/lib/image-hosts";
+import { deleteUnusedImages } from "@/lib/image-cleanup";
+import { checkImage, toImage } from "@/lib/images";
 import { slugify } from "@/lib/slug";
 import {
   COLLECTIONS,
@@ -14,7 +15,8 @@ import { PRODUCTS } from "@/models/product";
 
 // Admin side of collections: list, read, product search, save, flags and
 // delete. Server only. Every page and action that calls these must check
-// requireAdmin()/getAdmin() first. Deleting a collection never touches products.
+// requireAdmin()/getAdmin() first. Deleting a collection never touches products;
+// its uploaded banner is deleted from Cloudinary.
 
 export const PICKER_LIMIT = 12;
 const MAX_SORT_ORDER = 9999;
@@ -44,7 +46,7 @@ function toPickerProduct(p) {
     name: p.name,
     slug: p.slug,
     price: p.price,
-    image: p.images?.[0] ?? null,
+    image: toImage(p.images?.[0])?.url ?? null,
     isActive: p.isActive,
   };
 }
@@ -88,7 +90,7 @@ export async function getAdminCollections() {
     id: c._id.toString(),
     name: c.name,
     slug: c.slug,
-    bannerImage: c.bannerImage,
+    bannerImage: toImage(c.bannerImage)?.url ?? null,
     isActive: c.isActive,
     isFeatured: c.isFeatured,
     sortOrder: c.sortOrder,
@@ -117,7 +119,7 @@ export async function getAdminCollection(id) {
     name: c.name,
     slug: c.slug,
     description: c.description,
-    bannerImage: c.bannerImage,
+    bannerImage: toImage(c.bannerImage),
     isActive: c.isActive,
     isFeatured: c.isFeatured,
     sortOrder: c.sortOrder,
@@ -167,10 +169,10 @@ function buildCollection(input) {
   const name = text(input?.name, COLLECTION_LIMITS.name);
   const slug = slugify(text(input?.slug, 100) || name);
   const description = text(input?.description, COLLECTION_LIMITS.description);
-  const bannerImage = text(input?.bannerImage, 500);
-
-  if (bannerImage && !isAllowedImageUrl(bannerImage)) {
-    fieldErrors.bannerImage = `Use an /assets/... or /images/... path, or an https link from: ${IMAGE_HOSTS.join(", ")}.`;
+  // Uploaded ({ url, publicId }) or an older path/link; stored as { url, publicId }
+  const bannerImage = toImage(input?.bannerImage);
+  if (bannerImage && !checkImage(bannerImage, "collections")) {
+    fieldErrors.bannerImage = "This image can't be used. Upload it again.";
   }
 
   const rawIds = Array.isArray(input?.productIds) ? input.productIds : [];
@@ -241,7 +243,7 @@ export async function saveCollection({ id, input, updatedAt }) {
       return { id: insertedId.toString(), slug: collection.slug, oldSlug: null };
     }
 
-    const before = await collections.findOne({ _id: new ObjectId(id) }, { projection: { slug: 1 } });
+    const before = await collections.findOne({ _id: new ObjectId(id) }, { projection: { slug: 1, bannerImage: 1 } });
     if (!before) throw NOT_FOUND();
 
     const result = await collections.updateOne(
@@ -254,6 +256,10 @@ export async function saveCollection({ id, input, updatedAt }) {
         { code: "CONFLICT" }
       );
     }
+    // A replaced banner is deleted from Cloudinary (if nothing else uses it)
+    const oldBanner = toImage(before.bannerImage)?.publicId;
+    if (oldBanner && oldBanner !== collection.bannerImage?.publicId) await deleteUnusedImages([oldBanner]);
+
     return { id, slug: collection.slug, oldSlug: before.slug };
   } catch (error) {
     if (error?.code === 11000) throw SLUG_TAKEN();
@@ -291,7 +297,8 @@ export async function deleteCollection(id) {
   const db = await getDb();
   const deleted = await db
     .collection(COLLECTIONS)
-    .findOneAndDelete({ _id: new ObjectId(id) }, { projection: { slug: 1 } });
+    .findOneAndDelete({ _id: new ObjectId(id) }, { projection: { slug: 1, bannerImage: 1 } });
   if (!deleted) throw NOT_FOUND();
+  await deleteUnusedImages([toImage(deleted.bannerImage)?.publicId]);
   return { slug: deleted.slug };
 }

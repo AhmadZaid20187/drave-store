@@ -4,7 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { HeroError, saveHeroSlides } from "@/lib/hero";
 import { getAdmin } from "@/lib/session";
 
-// Server action for /admin/hero. Checks the admin role itself, because a
+// Server action for /admin/homepage/hero. Checks the admin role itself, because a
 // server action can be called without opening the page.
 export async function saveHeroAction({ slides, updatedAt }) {
   const admin = await getAdmin();
@@ -22,6 +22,6 @@ export async function saveHeroAction({ slides, updatedAt }) {
 
   updateTag("hero"); // the homepage reads the new slides on its next request
   revalidatePath("/");
-  revalidatePath("/admin/hero");
+  revalidatePath("/admin/homepage", "layout");
   return { ok: true };
 }

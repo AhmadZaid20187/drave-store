@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
+import CloudImage from "@/components/ui/CloudImage";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -52,7 +52,7 @@ export default function ProductGallery({ images, name }) {
                   i === index ? "border-ink" : "border-line hover:border-neutral-400"
                 }`}
               >
-                <Image src={src} alt="" fill sizes="(max-width: 768px) 25vw, 96px" className="object-cover" />
+                <CloudImage variant="thumb" src={src} alt="" fill sizes="(max-width: 768px) 25vw, 96px" className="object-cover" />
               </button>
             </li>
           ))}
@@ -82,7 +82,8 @@ export default function ProductGallery({ images, name }) {
                 hasMany ? "cursor-grab touch-pan-y active:cursor-grabbing" : ""
               }`}
             >
-              <Image
+              <CloudImage
+                variant="gallery"
                 src={images[index]}
                 alt={`${name}, image ${index + 1} of ${images.length}`}
                 fill

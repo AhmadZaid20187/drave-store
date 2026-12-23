@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import Image from "next/image";
 import { ArrowDown, ArrowUp, ExternalLink, ImageOff, Images, Plus, RotateCcw, Trash2 } from "lucide-react";
-import { saveHeroAction } from "@/app/admin/hero/actions";
+import { saveHeroAction } from "@/app/admin/homepage/hero/actions";
 import { IMAGE_HOSTS, isAllowedImageUrl } from "@/lib/image-hosts";
 
 // HeroForm: edit the homepage hero slides. Each slide has an image (typed
