@@ -7,11 +7,12 @@ import { motion, useReducedMotion } from "framer-motion";
 import { signIn } from "@/lib/auth-client";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 import AuthField from "./AuthField";
-import { EMAIL_PATTERN, authErrorMessage } from "./auth-messages";
+import { EMAIL_PATTERN, cleanEmail, authErrorMessage } from "./auth-messages";
 
 // SignInForm: email + password. On success goes to ?redirect= when it's a
 // path on this site, otherwise the homepage. "Forgot password?" goes to
-// /forgot-password; ?reset=1 (after a reset) shows a confirmation.
+// /forgot-password; ?reset=1 (after a reset) and ?deleted=1 (after deleting
+// an account) show a confirmation.
 
 export default function SignInForm() {
   const router = useRouter();
@@ -19,6 +20,7 @@ export default function SignInForm() {
   const shouldReduce = useReducedMotion();
   const redirectTo = safeRedirectPath(searchParams.get("redirect"));
   const justReset = searchParams.get("reset") === "1";
+  const justDeleted = searchParams.get("deleted") === "1";
 
   const [values, setValues] = useState({ email: "", password: "" });
   const [fieldErrors, setFieldErrors] = useState({});
@@ -33,8 +35,8 @@ export default function SignInForm() {
 
   function validate() {
     const errors = {};
-    if (!values.email.trim()) errors.email = "Please enter your email.";
-    else if (!EMAIL_PATTERN.test(values.email.trim())) errors.email = "Please enter a valid email.";
+    if (!cleanEmail(values.email)) errors.email = "Please enter your email.";
+    else if (!EMAIL_PATTERN.test(cleanEmail(values.email))) errors.email = "Please enter a valid email.";
     if (!values.password) errors.password = "Please enter your password.";
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
@@ -47,7 +49,7 @@ export default function SignInForm() {
 
     setPending(true);
     const { error } = await signIn.email({
-      email: values.email.trim(),
+      email: cleanEmail(values.email),
       password: values.password,
     });
 
@@ -77,6 +79,11 @@ export default function SignInForm() {
       {justReset && !formError && (
         <p role="status" className="mb-6 border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           Password changed. Sign in with your new password.
+        </p>
+      )}
+      {justDeleted && !formError && (
+        <p role="status" className="mb-6 border border-line bg-paper px-4 py-3 text-sm text-neutral-700">
+          Your account has been deleted. Thanks for shopping with DRAVE.
         </p>
       )}
 

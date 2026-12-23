@@ -13,6 +13,7 @@
 - WhatsApp ordering: order a product, confirm an order, floating chat button
 - My orders with status
 - Forgot password by email
+- Sign out on phones (menu and account tabs); delete my account (password check)
 
 ## Admin
 

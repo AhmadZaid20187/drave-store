@@ -1,14 +1,17 @@
+import DeleteAccount from "@/components/account/DeleteAccount";
 import ProfileForm from "@/components/account/ProfileForm";
+import { getDeleteBlockReason } from "@/lib/account-deletion";
 import { getProfile } from "@/lib/profile";
 import { requireUser } from "@/lib/session";
 
-// /account/profile: name and phone.
+// /account/profile: name and phone, and "Delete account" at the bottom
+// (blocked for admins and while an order is in progress).
 
 export const metadata = { title: "Profile" };
 
 export default async function AccountProfilePage() {
   const user = await requireUser("/account/profile");
-  const { phone } = await getProfile(user.id);
+  const [{ phone }, blockedReason] = await Promise.all([getProfile(user.id), getDeleteBlockReason(user)]);
 
   return (
     <div>
@@ -17,6 +20,7 @@ export default async function AccountProfilePage() {
         <h1 className="font-serif text-4xl font-medium text-ink md:text-5xl">Profile</h1>
       </header>
       <ProfileForm name={user.name} email={user.email} phone={phone} />
+      <DeleteAccount blockedReason={blockedReason} />
     </div>
   );
 }

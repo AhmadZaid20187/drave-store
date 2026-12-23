@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { MailCheck } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import AuthField from "./AuthField";
-import { EMAIL_PATTERN, authErrorMessage } from "./auth-messages";
+import { EMAIL_PATTERN, cleanEmail, authErrorMessage } from "./auth-messages";
 
 // ForgotPasswordForm: asks for an email and requests a reset link.
 // The answer is the same whether or not the email has an account, so the form
@@ -23,7 +23,7 @@ export default function ForgotPasswordForm() {
   async function onSubmit(event) {
     event.preventDefault();
     setFormError("");
-    const value = email.trim();
+    const value = cleanEmail(email);
     if (!value) return setError("Please enter your email.");
     if (!EMAIL_PATTERN.test(value)) return setError("Please enter a valid email.");
 

@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { mongodbAdapter } from "better-auth/adapters/mongodb";
 import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
+import { assertCanDeleteAccount, cleanUpDeletedAccount } from "@/lib/account-deletion";
 import { DB_NAME, getMongoClient } from "@/lib/db";
 import { passwordResetEmail, sendEmail } from "@/lib/email";
 import { getSiteUrl, getTrustedOrigins } from "@/lib/site-url";
@@ -73,6 +74,15 @@ export const auth = betterAuth({
         defaultValue: false,
         input: false,
       },
+    },
+    // "Delete account" on /account/profile (authClient.deleteUser with the
+    // password). Customers only, and not while an order is in progress
+    // (src/lib/account-deletion.js); afterwards saved addresses are removed
+    // and orders are kept but unlinked.
+    deleteUser: {
+      enabled: true,
+      beforeDelete: assertCanDeleteAccount,
+      afterDelete: cleanUpDeletedAccount,
     },
   },
 

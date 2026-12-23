@@ -59,6 +59,11 @@ offering services to small businesses. Read FEATURES.md and PROGRESS.md first.
 - Blocked users ("blocked" on the Better Auth user) can't sign in: a
   session.create.before hook in src/lib/auth.js refuses it, and getSession()
   treats them as signed out
+- Delete account (/account/profile): Better Auth user.deleteUser with the
+  password. beforeDelete/afterDelete in src/lib/account-deletion.js: customers
+  only (admins must be demoted first), not while an order is pending, confirmed
+  or shipped; afterwards userProfiles are deleted and orders are kept but
+  unlinked (userId "deleted:<id>")
 - Email verification must not block sign-in until an email sender exists
 - Wishlist, reviews, coupons are "Later"
 - WhatsApp ordering: links built with buildWhatsAppLink() in src/lib/whatsapp.js,

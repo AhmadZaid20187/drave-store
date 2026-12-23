@@ -1,5 +1,5 @@
 // Turns Better Auth error codes into plain messages for the auth forms
-// (sign in, sign up, forgot and reset password).
+// (sign in, sign up, forgot and reset password, delete account).
 // Codes come from better-auth 1.7 (BASE_ERROR_CODES).
 
 const MESSAGES = {
@@ -11,12 +11,26 @@ const MESSAGES = {
   PASSWORD_TOO_LONG: "Password is too long.",
   ACCOUNT_BLOCKED: "This account has been blocked. Please contact DRAVE if you think this is a mistake.",
   INVALID_TOKEN: "This reset link has expired or was already used. Ask for a new one.",
+  INVALID_PASSWORD: "That password isn't right. Please try again.",
+  CREDENTIAL_ACCOUNT_NOT_FOUND: "This account has no password. Please contact DRAVE to delete it.",
+  SESSION_EXPIRED: "Please sign in again, then try once more.",
+  VALIDATION_ERROR: "Please check your name, email and password and try again.",
 };
+
+// Codes our own server rules send with their own message (src/lib/account-deletion.js)
+const SERVER_MESSAGE_CODES = ["HAS_ACTIVE_ORDERS", "ADMIN_CANNOT_DELETE"];
 
 export function authErrorMessage(error) {
   if (!error) return "";
+  // No status means the request never reached the server (offline, VPN,
+  // firewall or a blocked connection)
+  if (!error.status) return "Couldn't reach DRAVE. Check your internet connection (or turn off a VPN) and try again.";
   if (error.status === 429) return "Too many attempts. Please wait a minute and try again.";
-  return MESSAGES[error.code] ?? "Something went wrong. Please try again.";
+  if (SERVER_MESSAGE_CODES.includes(error.code) && error.message) return error.message;
+  if (MESSAGES[error.code]) return MESSAGES[error.code];
+  // Unknown problem: show the code so the customer can tell us what happened
+  const code = error.code || `HTTP ${error.status}`;
+  return `Something went wrong (${code}). Please try again, or send us this code.`;
 }
 
 export function isEmailTaken(error) {
@@ -24,4 +38,14 @@ export function isEmailTaken(error) {
 }
 
 export const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Removes spaces and invisible characters that copy-paste (from WhatsApp,
+// notes or email apps) can leave in an email, and lowercases it.
+const INVISIBLE = /[\s\u00A0\u00AD\u200B-\u200F\u2060\uFEFF]/g;
+
+export function cleanEmail(value) {
+  return String(value ?? "")
+    .replace(INVISIBLE, "")
+    .toLowerCase();
+}
 export const MIN_PASSWORD_LENGTH = 8;

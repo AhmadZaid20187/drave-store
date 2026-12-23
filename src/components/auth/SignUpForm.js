@@ -7,7 +7,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { signUp } from "@/lib/auth-client";
 import { safeRedirectPath } from "@/lib/safe-redirect";
 import AuthField from "./AuthField";
-import { EMAIL_PATTERN, MIN_PASSWORD_LENGTH, authErrorMessage, isEmailTaken } from "./auth-messages";
+import { EMAIL_PATTERN, cleanEmail, MIN_PASSWORD_LENGTH, authErrorMessage, isEmailTaken } from "./auth-messages";
 
 // SignUpForm: name, email, password, confirm password.
 // Only these fields are sent; the role is set by the server ("customer").
@@ -36,8 +36,8 @@ export default function SignUpForm() {
     const errors = {};
     if (!values.name.trim()) errors.name = "Please enter your name.";
     else if (values.name.trim().length > 60) errors.name = "Name is too long.";
-    if (!values.email.trim()) errors.email = "Please enter your email.";
-    else if (!EMAIL_PATTERN.test(values.email.trim())) errors.email = "Please enter a valid email.";
+    if (!cleanEmail(values.email)) errors.email = "Please enter your email.";
+    else if (!EMAIL_PATTERN.test(cleanEmail(values.email))) errors.email = "Please enter a valid email.";
     if (values.password.length < MIN_PASSWORD_LENGTH) {
       errors.password = `Use at least ${MIN_PASSWORD_LENGTH} characters.`;
     }
@@ -55,7 +55,7 @@ export default function SignUpForm() {
     setPending(true);
     const { error } = await signUp.email({
       name: values.name.trim(),
-      email: values.email.trim(),
+      email: cleanEmail(values.email),
       password: values.password,
     });
 
