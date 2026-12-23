@@ -9,6 +9,18 @@ function itemCount(order) {
   return order.items.reduce((sum, item) => sum + item.quantity, 0);
 }
 
+// Who made the latest change, shown under the status: "by Ahmad" / "by customer".
+// Nothing for new orders or old ones where it wasn't recorded.
+function LastChange({ order }) {
+  const last = order.statusHistory.at(-1);
+  if (!last?.by || last.status === "pending") return null;
+  return (
+    <p className="mt-1.5 text-xs text-neutral-500">
+      by {last.by.role === "admin" ? (last.by.name ?? "admin") : "customer"}
+    </p>
+  );
+}
+
 export default function OrdersTable({ orders, emptyText = "No orders yet." }) {
   if (orders.length === 0) {
     return <p className="border border-line bg-white px-6 py-12 text-center text-sm text-neutral-500">{emptyText}</p>;
@@ -54,6 +66,7 @@ export default function OrdersTable({ orders, emptyText = "No orders yet." }) {
                 </td>
                 <td className="px-5 py-4">
                   <StatusBadge status={order.status} />
+                  <LastChange order={order} />
                 </td>
               </tr>
             ))}
@@ -71,7 +84,10 @@ export default function OrdersTable({ orders, emptyText = "No orders yet." }) {
                   <p className="font-medium text-ink">{order.orderNumber}</p>
                   <p className="text-xs text-neutral-500">{formatDateTime(order.createdAt)}</p>
                 </div>
-                <StatusBadge status={order.status} />
+                <div className="shrink-0 text-right">
+                  <StatusBadge status={order.status} />
+                  <LastChange order={order} />
+                </div>
               </div>
               <p className="text-ink">{order.shippingAddress.fullName}</p>
               <p className="mb-3 text-xs text-neutral-500">

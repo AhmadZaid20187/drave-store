@@ -13,7 +13,7 @@
 - WhatsApp ordering: order a product, confirm an order, floating chat button
 - My orders with status
 - Forgot password by email
-- Sign out on phones (menu and account tabs); delete my account (password check)
+- Sign out on phones (menu and account overview); delete my account (password check)
 
 ## Admin
 
@@ -21,6 +21,7 @@
 - Add, edit and delete products
 - Upload product photos and collection banners (drag and drop, reorder; stored on Cloudinary)
 - Update order status
+- Order activity log: who placed, confirmed, shipped, delivered or cancelled each order (admin or customer)
 - Customer list
 - Homepage manager: turn sections on or off, reorder them, edit titles, counts, benefits and promo lines
 - Edit the homepage hero slides

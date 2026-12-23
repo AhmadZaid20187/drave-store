@@ -10,6 +10,9 @@ export const CATEGORIES = [
 
 export const SIZES = ["S", "M", "L", "XL", "XXL", "One Size"];
 
+// Who can change an order, saved as statusHistory.by.role
+export const ORDER_ACTORS = ["customer", "admin"];
+
 export const ORDER_STATUSES = [
   "pending",
   "confirmed",

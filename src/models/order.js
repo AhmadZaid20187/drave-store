@@ -1,5 +1,6 @@
 import { ObjectId } from "mongodb";
 import {
+  ORDER_ACTORS,
   ORDER_STATUSES,
   PAYMENT_METHODS,
   PAYMENT_STATUSES,
@@ -118,7 +119,7 @@ export function validateOrder(order) {
       (h) =>
         !ORDER_STATUSES.includes(h?.status) ||
         !isDate(h?.at) ||
-        (h.by != null && (!isNonEmptyString(h.by.id) || !["customer", "admin"].includes(h.by.role)))
+        (h.by != null && (!isNonEmptyString(h.by.id) || !ORDER_ACTORS.includes(h.by.role)))
     )
   ) {
     errors.push("statusHistory must be a list of { status, at, by }");

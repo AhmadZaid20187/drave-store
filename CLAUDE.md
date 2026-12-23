@@ -64,6 +64,9 @@ offering services to small businesses. Read FEATURES.md and PROGRESS.md first.
   only (admins must be demoted first), not while an order is pending, confirmed
   or shipped; afterwards userProfiles are deleted and orders are kept but
   unlinked (userId "deleted:<id>")
+- Order activity log (/admin/orders/activity, all admins) reads each order's
+  statusHistory. Every status change must push { status, at, by: actorOf(user, role) }
+  in the same update. Customers never see staff names
 - Email verification must not block sign-in until an email sender exists
 - Wishlist, reviews, coupons are "Later"
 - WhatsApp ordering: links built with buildWhatsAppLink() in src/lib/whatsapp.js,

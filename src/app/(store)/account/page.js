@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, LogOut } from "lucide-react";
 import OrderRow from "@/components/account/OrderRow";
+import SignOutButton from "@/components/auth/SignOutButton";
 import { getUserOrders } from "@/lib/orders";
 import { getProfile } from "@/lib/profile";
 import { requireUser } from "@/lib/session";
 
 // /account: overview. Latest orders, default address and profile at a glance.
+// Phones also get Sign out at the bottom (on desktop it's in the sidebar).
 
 export const metadata = { title: "Overview" };
 
@@ -86,6 +88,11 @@ export default async function AccountOverviewPage() {
           </div>
         </section>
       </div>
+
+      <SignOutButton className="mt-6 flex h-12 w-full items-center justify-center gap-2 border border-line bg-white text-[11px] font-medium uppercase tracking-[0.2em] text-ink transition-colors hover:border-ink disabled:opacity-60 lg:hidden">
+        <LogOut className="h-4 w-4" strokeWidth={1.5} />
+        Sign out
+      </SignOutButton>
     </div>
   );
 }

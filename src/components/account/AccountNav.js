@@ -7,6 +7,7 @@ import SignOutButton from "@/components/auth/SignOutButton";
 
 // AccountNav: the account section's menu. A sidebar on desktop and a
 // scrollable row of tabs on phones. The current page is highlighted.
+// Sign out is in the sidebar here; phones get it at the end of /account.
 
 const ITEMS = [
   { label: "Overview", href: "/account", icon: LayoutDashboard },
@@ -42,11 +43,6 @@ export default function AccountNav({ name }) {
             </li>
           );
         })}
-        <li className="shrink-0">
-          <SignOutButton className="block border-b-2 border-transparent px-3 py-3 text-[11px] uppercase tracking-[0.2em] text-neutral-500 transition-colors hover:text-ink disabled:opacity-60">
-            Sign out
-          </SignOutButton>
-        </li>
       </ul>
 
       {/* Desktop: sidebar */}

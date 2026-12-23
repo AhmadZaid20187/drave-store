@@ -9,6 +9,16 @@ export const STATUS_LABELS = {
   cancelled: "Cancelled",
 };
 
+// How each statusHistory entry reads in the admin activity log:
+// "<who> confirmed DRV-..."
+export const HISTORY_VERBS = {
+  pending: "placed",
+  confirmed: "confirmed",
+  shipped: "marked as shipped",
+  delivered: "marked as delivered",
+  cancelled: "cancelled",
+};
+
 export const STATUS_BADGE_CLASSES = {
   pending: "bg-amber-50 text-amber-800",
   confirmed: "bg-bone text-ink",

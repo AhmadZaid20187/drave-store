@@ -2,8 +2,8 @@ import { formatDateTime } from "@/lib/format";
 import { STATUS_LABELS } from "@/lib/order-status";
 
 // OrderTimeline: an order's status history, oldest first, as dots on a line.
-// The admin sees who made each change; customers see "You" or "DRAVE",
-// never a staff member's name.
+// The admin sees who made each change (role, name and email); customers see
+// "by you" or "by DRAVE", never a staff member's name.
 
 const DOT = {
   cancelled: "bg-red-600",
@@ -11,8 +11,12 @@ const DOT = {
 };
 
 function actor(by, forAdmin) {
+  if (forAdmin) {
+    if (!by) return "not recorded";
+    const who = by.role === "admin" ? "admin" : "customer";
+    return `by ${who} ${by.name ?? ""}${by.email ? ` (${by.email})` : ""}`.trim();
+  }
   if (!by) return null;
-  if (forAdmin) return by.role === "admin" ? `by ${by.name ?? "admin"}` : "by the customer";
   return by.role === "customer" ? "by you" : "by DRAVE";
 }
 
@@ -28,9 +32,9 @@ export default function OrderTimeline({ history, forAdmin = false }) {
             className={`relative mt-1.5 h-[11px] w-[11px] shrink-0 rounded-full ${DOT[entry.status] ?? "bg-ink"}`}
             aria-hidden="true"
           />
-          <div className="text-sm">
+          <div className="min-w-0 text-sm">
             <p className="text-ink">{entry.status === "pending" ? "Order placed" : STATUS_LABELS[entry.status]}</p>
-            <p className="text-xs text-neutral-500">
+            <p className="break-words text-xs text-neutral-500">
               {formatDateTime(entry.at)}
               {actor(entry.by, forAdmin) && ` · ${actor(entry.by, forAdmin)}`}
             </p>

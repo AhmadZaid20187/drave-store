@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { History } from "lucide-react";
 import AdminFilters from "@/components/admin/AdminFilters";
 import OrdersTable from "@/components/admin/OrdersTable";
 import Pagination from "@/components/admin/Pagination";
@@ -21,9 +22,18 @@ export default async function AdminOrdersPage({ searchParams }) {
 
   return (
     <div>
-      <header className="mb-8">
-        <p className="mb-3 text-[11px] uppercase tracking-[0.3em] text-neutral-400">Dashboard</p>
-        <h1 className="font-serif text-4xl font-medium text-ink md:text-5xl">Orders</h1>
+      <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="mb-3 text-[11px] uppercase tracking-[0.3em] text-neutral-400">Dashboard</p>
+          <h1 className="font-serif text-4xl font-medium text-ink md:text-5xl">Orders</h1>
+        </div>
+        <Link
+          href="/admin/orders/activity"
+          className="inline-flex h-11 items-center gap-2 border border-line bg-white px-5 text-[11px] uppercase tracking-[0.2em] text-ink transition-colors hover:border-ink"
+        >
+          <History className="h-4 w-4" strokeWidth={1.5} />
+          Activity log
+        </Link>
       </header>
 
       <AdminFilters

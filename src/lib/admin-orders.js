@@ -1,7 +1,7 @@
 import "server-only";
 import { ObjectId } from "mongodb";
 import { DB_NAME, getClient, getDb } from "@/lib/db";
-import { ADMIN_ROLES, ORDER_STATUSES } from "@/lib/constants";
+import { ADMIN_ROLES, ORDER_ACTORS, ORDER_STATUSES } from "@/lib/constants";
 import { normalizePhone } from "@/lib/address";
 import { canMoveTo } from "@/lib/order-status";
 import { OrderError, actorOf, restockItems, toPlainOrder } from "@/lib/orders";
@@ -162,7 +162,94 @@ export async function getAdminOrder(orderId) {
   if (typeof orderId !== "string" || !/^[a-f0-9]{24}$/i.test(orderId)) return null;
   const db = await getDb();
   const order = await db.collection(ORDERS).findOne({ _id: new ObjectId(orderId) });
-  return order ? toPlainOrder(order) : null;
+  if (!order) return null;
+  const plain = toPlainOrder(order);
+  const emails = await getActorEmails(db, plain.statusHistory);
+  return {
+    ...plain,
+    statusHistory: plain.statusHistory.map((entry) => withEmail(entry, emails)),
+  };
+}
+
+// --- Activity log ---
+// Built from each order's statusHistory, which is written in the same database
+// step as the change itself, so the log can't miss or invent an entry.
+
+export const ORDER_ACTIVITY_PAGE_SIZE = 30;
+
+// Names can be the same, emails can't. History stores id + name, so emails are
+// read from the accounts (missing when the account was deleted).
+async function getActorEmails(db, entries) {
+  const ids = [...new Set(entries.map((e) => e.by?.id).filter((id) => ObjectId.isValid(id)))];
+  if (ids.length === 0) return new Map();
+  const users = await db
+    .collection("user")
+    .find({ _id: { $in: ids.map((id) => new ObjectId(id)) } }, { projection: { email: 1 } })
+    .toArray();
+  return new Map(users.map((u) => [u._id.toString(), u.email]));
+}
+
+function withEmail(entry, emails) {
+  return entry.by ? { ...entry, by: { ...entry.by, email: emails.get(entry.by.id) ?? "" } } : entry;
+}
+
+// Reads the activity filters from the URL. Anything unknown is dropped.
+export function parseOrderActivityFilters(searchParams = {}) {
+  const { status, q, page } = parseOrderFilters(searchParams);
+  const by = Array.isArray(searchParams.by) ? searchParams.by[0] : searchParams.by;
+  return { status, by: ORDER_ACTORS.includes(by) ? by : "", q, page };
+}
+
+// Every status change of every order, newest first. Filters: the change
+// (status), who made it (customer or admin), and order number or person's name.
+export async function getOrderActivity({ status, by, q, page }) {
+  const db = await getDb();
+  const match = {};
+  if (status) match["statusHistory.status"] = status;
+  if (by) match["statusHistory.by.role"] = by;
+  if (q) {
+    const contains = { $regex: escapeRegex(q), $options: "i" };
+    match.$or = [{ orderNumber: contains }, { "statusHistory.by.name": contains }];
+  }
+
+  const base = [
+    { $project: { orderNumber: 1, total: 1, statusHistory: 1 } },
+    { $unwind: "$statusHistory" },
+    { $match: match },
+  ];
+
+  const orders = db.collection(ORDERS);
+  const counted = await orders.aggregate([...base, { $count: "count" }]).next();
+  const total = counted?.count ?? 0;
+  const pages = Math.max(1, Math.ceil(total / ORDER_ACTIVITY_PAGE_SIZE));
+  const current = Math.min(page, pages);
+
+  const rows = await orders
+    .aggregate([
+      ...base,
+      { $sort: { "statusHistory.at": -1, _id: -1 } },
+      { $skip: (current - 1) * ORDER_ACTIVITY_PAGE_SIZE },
+      { $limit: ORDER_ACTIVITY_PAGE_SIZE },
+    ])
+    .toArray();
+
+  const emails = await getActorEmails(db, rows.map((row) => row.statusHistory));
+  const entries = rows.map((row) => {
+    const { status: change, at, by: person } = row.statusHistory;
+    return withEmail(
+      {
+        orderId: row._id.toString(),
+        orderNumber: row.orderNumber,
+        total: row.total,
+        status: change,
+        at,
+        by: person ?? null,
+      },
+      emails
+    );
+  });
+
+  return { entries, total, page: current, pages };
 }
 
 // --- Status changes ---

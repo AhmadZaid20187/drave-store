@@ -11,7 +11,7 @@ import { PAYMENT_LABELS } from "@/lib/order-status";
 import { requireAdmin } from "@/lib/session";
 
 // /admin/orders/[orderId]: everything about one order, the next allowed
-// status buttons and the history of who changed what.
+// status buttons and the activity log of who changed what.
 
 export const metadata = { title: "Order" };
 
@@ -97,7 +97,7 @@ export default async function AdminOrderPage({ params }) {
           </section>
 
           <section className={card}>
-            <h2 className={label}>History</h2>
+            <h2 className={label}>Activity log</h2>
             <OrderTimeline history={order.statusHistory} forAdmin />
           </section>
         </div>
