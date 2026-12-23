@@ -4,9 +4,22 @@ import StatusBadge from "./StatusBadge";
 
 // OrdersTable: orders for the admin (overview and the orders page).
 // A table on wide screens, stacked cards on phones. Each row opens the order.
+// selectable: adds a checkbox per order; wrap it in <OrderSelection> then.
 
 function itemCount(order) {
   return order.items.reduce((sum, item) => sum + item.quantity, 0);
+}
+
+function SelectBox({ order, className = "" }) {
+  return (
+    <input
+      type="checkbox"
+      name="ids"
+      value={order.id}
+      aria-label={`Select ${order.orderNumber}`}
+      className={`h-4 w-4 cursor-pointer accent-ink ${className}`}
+    />
+  );
 }
 
 // Who made the latest change, shown under the status: "by Ahmad" / "by customer".
@@ -21,7 +34,7 @@ function LastChange({ order }) {
   );
 }
 
-export default function OrdersTable({ orders, emptyText = "No orders yet." }) {
+export default function OrdersTable({ orders, emptyText = "No orders yet.", selectable = false }) {
   if (orders.length === 0) {
     return <p className="border border-line bg-white px-6 py-12 text-center text-sm text-neutral-500">{emptyText}</p>;
   }
@@ -33,6 +46,11 @@ export default function OrdersTable({ orders, emptyText = "No orders yet." }) {
         <table className="w-full text-left text-sm">
           <thead className="border-b border-line text-[10px] uppercase tracking-[0.2em] text-neutral-500">
             <tr>
+              {selectable && (
+                <th scope="col" className="w-12 py-3 pl-5">
+                  <span className="sr-only">Select</span>
+                </th>
+              )}
               <th scope="col" className="px-5 py-3 font-medium">Order</th>
               <th scope="col" className="px-5 py-3 font-medium">Customer</th>
               <th scope="col" className="px-5 py-3 font-medium">Items</th>
@@ -44,6 +62,12 @@ export default function OrdersTable({ orders, emptyText = "No orders yet." }) {
           <tbody>
             {orders.map((order) => (
               <tr key={order.id} className="relative border-b border-line last:border-0 hover:bg-paper">
+                {selectable && (
+                  // z-10: above the link that covers the whole row
+                  <td className="relative z-10 py-4 pl-5">
+                    <SelectBox order={order} />
+                  </td>
+                )}
                 <td className="px-5 py-4">
                   <Link
                     href={`/admin/orders/${order.id}`}
@@ -77,8 +101,9 @@ export default function OrdersTable({ orders, emptyText = "No orders yet." }) {
       {/* Phones */}
       <ul className="space-y-3 md:hidden">
         {orders.map((order) => (
-          <li key={order.id}>
-            <Link href={`/admin/orders/${order.id}`} className="block border border-line bg-white p-4 text-sm">
+          <li key={order.id} className="flex items-start gap-3">
+            {selectable && <SelectBox order={order} className="mt-5 shrink-0" />}
+            <Link href={`/admin/orders/${order.id}`} className="block min-w-0 flex-1 border border-line bg-white p-4 text-sm">
               <div className="mb-2 flex items-start justify-between gap-3">
                 <div>
                   <p className="font-medium text-ink">{order.orderNumber}</p>

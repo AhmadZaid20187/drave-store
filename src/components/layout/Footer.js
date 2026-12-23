@@ -5,8 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Reveal from "@/components/ui/Reveal";
+import { LEGAL_PAGES } from "@/lib/site";
 
-// Footer: dark grain footer with brand, link columns and a newsletter form.
+// Footer: dark grain footer with brand, link columns (the Help column lists
+// the legal and help pages from src/lib/site.js) and a newsletter form.
 // The newsletter is UI only: nothing is saved until an email service exists.
 
 const COLUMNS = [
@@ -26,15 +28,19 @@ const COLUMNS = [
     links: [
       { label: "About", href: "/about" },
       { label: "Collections", href: "/collections" },
-      { label: "Contact", href: "/contact" },
+      { label: "Contact", href: "/faq#contact" },
     ],
+  },
+  {
+    title: "Help",
+    links: LEGAL_PAGES,
   },
   {
     title: "Account",
     links: [
       { label: "Sign In", href: "/signin" },
       { label: "Create Account", href: "/signup" },
-      { label: "My Orders", href: "/my-orders" },
+      { label: "My Orders", href: "/account/orders" },
     ],
   },
 ];
@@ -113,8 +119,8 @@ export default function Footer() {
     <footer className="grain bg-ink text-white">
       {/* relative z-10 keeps the content above the grain layer */}
       <div className="container-drave relative z-10 pb-8 pt-16">
-        <div className="grid grid-cols-2 gap-10 border-b border-white/10 pb-14 md:grid-cols-4 lg:grid-cols-6 lg:gap-8">
-          <Reveal className="col-span-2">
+        <div className="grid grid-cols-2 gap-10 border-b border-white/10 pb-14 md:grid-cols-4 lg:grid-cols-7 lg:gap-8">
+          <Reveal className="col-span-2 md:col-span-4 lg:col-span-2">
             <Link href="/" aria-label="DRAVE home" className="inline-block">
               <Image
                 src="/assets/logo-white.png"

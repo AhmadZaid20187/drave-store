@@ -200,7 +200,8 @@ Preview deployments can sign in too: their Vercel URLs are trusted automatically
 
 - Page titles and descriptions on every page; canonical URLs for the
   homepage, shop and products; share images from the hero photo or product photo
-- `/sitemap.xml` lists the homepage, shop and every active product
+- `/sitemap.xml` lists the homepage, shop, about, collections, the legal and help
+  pages, and every active product
 - `/robots.txt` blocks `/admin`, `/account`, `/checkout`, `/api`, the cart and the
   sign-in pages; private pages also send `noindex`
 

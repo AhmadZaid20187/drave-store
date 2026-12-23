@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { DB_NAME, getClient, getDb } from "@/lib/db";
 import { ADMIN_ROLES, ORDER_ACTORS, ORDER_STATUSES } from "@/lib/constants";
 import { normalizePhone } from "@/lib/address";
+import { MAX_PRINT_ORDERS } from "@/lib/invoice";
 import { canMoveTo } from "@/lib/order-status";
 import { OrderError, actorOf, restockItems, toPlainOrder } from "@/lib/orders";
 import { ORDERS } from "@/models/order";
@@ -169,6 +170,20 @@ export async function getAdminOrder(orderId) {
     ...plain,
     statusHistory: plain.statusHistory.map((entry) => withEmail(entry, emails)),
   };
+}
+
+// Several orders by id, in the order of the ids (for printing together).
+// Bad, repeated and unknown ids are skipped.
+export async function getAdminOrdersByIds(ids) {
+  const wanted = [...new Set(ids)].filter((id) => /^[a-f0-9]{24}$/i.test(id)).slice(0, MAX_PRINT_ORDERS);
+  if (wanted.length === 0) return [];
+  const db = await getDb();
+  const orders = await db
+    .collection(ORDERS)
+    .find({ _id: { $in: wanted.map((id) => new ObjectId(id)) } })
+    .toArray();
+  const byId = new Map(orders.map((order) => [order._id.toString(), order]));
+  return wanted.filter((id) => byId.has(id)).map((id) => toPlainOrder(byId.get(id)));
 }
 
 // --- Activity log ---

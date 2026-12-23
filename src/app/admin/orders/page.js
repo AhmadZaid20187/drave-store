@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { History } from "lucide-react";
 import AdminFilters from "@/components/admin/AdminFilters";
+import OrderSelection from "@/components/admin/OrderSelection";
 import OrdersTable from "@/components/admin/OrdersTable";
 import Pagination from "@/components/admin/Pagination";
 import { ADMIN_PAGE_SIZE, getAdminOrders, parseOrderFilters } from "@/lib/admin-orders";
@@ -10,6 +11,7 @@ import { requireAdmin } from "@/lib/session";
 
 // /admin/orders: every order, newest first. Status, search and page live in
 // the URL (?status=pending&q=0171&page=2), so filtered views can be shared.
+// Ticked orders can be printed together (/admin/orders/invoices).
 
 export const metadata = { title: "Orders" };
 
@@ -65,7 +67,14 @@ export default async function AdminOrdersPage({ searchParams }) {
         )}
       </div>
 
-      <OrdersTable orders={orders} emptyText={filtered ? "No orders match these filters." : "No orders yet."} />
+      {orders.length > 0 ? (
+        // The key clears the ticks when a filter or page shows other orders
+        <OrderSelection key={orders.map((order) => order.id).join()} total={orders.length}>
+          <OrdersTable orders={orders} selectable />
+        </OrderSelection>
+      ) : (
+        <OrdersTable orders={orders} emptyText={filtered ? "No orders match these filters." : "No orders yet."} />
+      )}
       <Pagination page={page} pages={pages} basePath="/admin/orders" params={{ status: filters.status, q: filters.q }} />
     </div>
   );

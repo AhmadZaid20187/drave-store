@@ -91,6 +91,14 @@ offering services to small businesses. Read FEATURES.md and PROGRESS.md first.
   added to HOMEPAGE_SECTIONS and to the SECTIONS map in src/app/(store)/page.js.
   Hero slides are edited at /admin/homepage/hero (/admin/hero redirects there).
   With the hero off, the navbar is solid on the homepage (store layout passes homeHero)
+- Business details (shop name, address, phone, email, return days, refund and
+  delivery times, "Last updated" dates) live in src/lib/site.js; delivery fees stay
+  in src/lib/shipping.js. Legal and help pages use LegalPage
+  (src/components/layout/LegalPage.js) and are listed in LEGAL_PAGES, which feeds
+  the footer and sitemap. Update /privacy when the site stores or shares new data
+- Invoices and packing slips: src/components/invoice/Invoice.js, rules in
+  src/lib/invoice.js. Packing slips never show prices. Hide anything that
+  shouldn't be on paper with print:hidden; A4 rules are under PRINT in globals.css
 - Every env var is listed with a comment in .env.example. Add new ones there
 - SEO: every page has metadata (private pages use robots noindex); public
   pages set alternates.canonical. Update src/app/sitemap.js and robots.js when

@@ -125,6 +125,12 @@ async function SuccessContent({ searchParams }) {
           <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
         </Link>
         <Link
+          href={`/account/orders/${order.id}/invoice`}
+          className="flex h-12 items-center justify-center border border-ink px-8 text-[11px] font-medium uppercase tracking-[0.2em] text-ink transition-colors hover:bg-bone"
+        >
+          View invoice
+        </Link>
+        <Link
           href="/shop"
           className="flex h-12 items-center justify-center border border-ink px-8 text-[11px] font-medium uppercase tracking-[0.2em] text-ink transition-colors hover:bg-bone"
         >

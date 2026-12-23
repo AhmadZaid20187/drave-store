@@ -6,12 +6,14 @@
 - Product list with search and category filter
 - Collections: list and one page per collection
 - About page
+- Shipping, returns, FAQ, privacy and terms pages
 - Product page: images, size, color, stock
 - Cart drawer
 - Sign up and sign in
 - Checkout with cash on delivery
 - WhatsApp ordering: order a product, confirm an order, floating chat button
 - My orders with status
+- Invoice for every order, to print or save as PDF
 - Forgot password by email
 - Sign out on phones (menu and account overview); delete my account (password check)
 
@@ -21,6 +23,7 @@
 - Add, edit and delete products
 - Upload product photos and collection banners (drag and drop, reorder; stored on Cloudinary)
 - Update order status
+- Invoices and packing slips (no prices); print several orders together
 - Order activity log: who placed, confirmed, shipped, delivered or cancelled each order (admin or customer)
 - Customer list
 - Homepage manager: turn sections on or off, reorder them, edit titles, counts, benefits and promo lines

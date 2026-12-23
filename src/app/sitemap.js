@@ -1,9 +1,11 @@
 import { getActiveCollectionSlugs } from "@/lib/collections";
 import { getSitemapProducts } from "@/lib/products";
+import { LEGAL_PAGES, SITE } from "@/lib/site";
 import { getSiteUrl } from "@/lib/site-url";
 
 // /sitemap.xml: the public pages search engines should find: homepage, shop,
-// about, collections (list and each active one) and every active product.
+// about, the legal and help pages, collections (list and each active one) and
+// every active product.
 // Category filters (/shop?category=) are left out, because /shop is their
 // canonical URL. Account, checkout, admin and auth pages are left out (and
 // blocked in robots.js). Uses the cached reads, so it refreshes with the
@@ -30,5 +32,11 @@ export default async function sitemap() {
       priority: 0.8,
     })),
     { url: `${site}/about`, changeFrequency: "monthly", priority: 0.5 },
+    ...LEGAL_PAGES.map((page) => ({
+      url: `${site}${page.href}`,
+      lastModified: SITE.updated[page.key],
+      changeFrequency: "monthly",
+      priority: 0.3,
+    })),
   ];
 }

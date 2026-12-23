@@ -121,6 +121,38 @@ body {
 }
 
 /* ============================================
+   PRINT
+   Invoices and packing slips on A4, one order per page. The page margin is 0
+   and the sheet has the margin instead: that leaves no room for the date and
+   web address browsers like to print. "clone" repeats the margin on page 2 of
+   a very long order. Navbar, footer and buttons use print:hidden.
+   ============================================ */
+.invoice-sheet {
+  font-family: var(--font-inter), var(--font-bengali), sans-serif;
+}
+
+@page invoice {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  .container-drave {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  .invoice-sheet {
+    page: invoice;
+    padding: 12mm 14mm;
+    border: 0;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .invoice-sheet ~ .invoice-sheet { break-before: page; }
+}
+
+/* ============================================
    REDUCED MOTION
    ============================================ */
 @media (prefers-reduced-motion: reduce) {

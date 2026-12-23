@@ -13,15 +13,20 @@ import { isHomeHeroActive } from "@/lib/homepage";
 // WhatsAppFloat is the round chat button bottom-right (store pages only).
 // homeHero: whether the homepage hero is on (/admin/homepage); the navbar is
 // see-through over it only then.
+// On paper (invoices) only the page itself is printed: print:hidden.
 export default async function StoreLayout({ children }) {
   const homeHero = await isHomeHeroActive();
   return (
     <CartProvider>
-      <Navbar announcement={<AnnouncementBar />} homeHero={homeHero} />
-      <main className="min-h-[60vh]">{children}</main>
-      <Footer />
-      <WhatsAppFloat />
-      <CartDrawer />
+      <div className="print:hidden">
+        <Navbar announcement={<AnnouncementBar />} homeHero={homeHero} />
+      </div>
+      <main className="min-h-[60vh] print:min-h-0">{children}</main>
+      <div className="print:hidden">
+        <Footer />
+        <WhatsAppFloat />
+        <CartDrawer />
+      </div>
     </CartProvider>
   );
 }

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, FileText, Package } from "lucide-react";
 import StatusBadge from "@/components/admin/StatusBadge";
 import StatusUpdater from "@/components/admin/StatusUpdater";
 import OrderTimeline from "@/components/ui/OrderTimeline";
@@ -16,6 +16,8 @@ import { requireAdmin } from "@/lib/session";
 export const metadata = { title: "Order" };
 
 const card = "border border-line bg-white p-5 sm:p-6";
+const docLink =
+  "inline-flex h-11 items-center gap-2 border border-line bg-white px-5 text-[11px] uppercase tracking-[0.2em] text-ink transition-colors hover:border-ink";
 const label = "mb-4 text-[10px] uppercase tracking-[0.2em] text-neutral-500";
 
 export default async function AdminOrderPage({ params }) {
@@ -45,6 +47,16 @@ export default async function AdminOrderPage({ params }) {
           <h1 className="font-serif text-3xl font-medium text-ink md:text-4xl">{order.orderNumber}</h1>
           <StatusBadge status={order.status} />
           <StatusBadge kind="payment" status={order.paymentStatus} />
+        </div>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link href={`/admin/orders/${order.id}/invoice`} className={docLink}>
+            <FileText className="h-4 w-4" strokeWidth={1.5} />
+            Invoice
+          </Link>
+          <Link href={`/admin/orders/${order.id}/invoice?type=packing`} className={docLink}>
+            <Package className="h-4 w-4" strokeWidth={1.5} />
+            Packing slip
+          </Link>
         </div>
       </header>
 

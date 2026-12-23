@@ -15,10 +15,10 @@ export default async function AccountLayout({ children }) {
   const user = await requireUser("/account");
 
   return (
-    <div className="bg-paper">
-      <div className="container-drave py-8 pb-24 lg:py-14">
+    <div className="bg-paper print:bg-white">
+      <div className="container-drave py-8 pb-24 lg:py-14 print:py-0">
         <div className="lg:flex lg:items-start lg:gap-16">
-          <aside className="mb-8 lg:sticky lg:top-[124px] lg:mb-0 lg:w-[220px] lg:shrink-0">
+          <aside className="mb-8 print:hidden lg:sticky lg:top-[124px] lg:mb-0 lg:w-[220px] lg:shrink-0">
             <AccountNav name={user.name} />
           </aside>
           <div className="min-w-0 flex-1">{children}</div>

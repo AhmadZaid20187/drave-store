@@ -382,6 +382,19 @@ export default function CheckoutForm({ user, profile }) {
           {pending ? "Placing order…" : `Place order · ${formatPrice(total)}`}
         </button>
 
+        {/* New tab, so the details already typed in aren't lost */}
+        <p className="mt-4 text-center text-xs leading-relaxed text-neutral-500">
+          By placing an order you agree to the{" "}
+          <Link href="/terms" target="_blank" className="text-ink underline underline-offset-2 hover:opacity-60">
+            Terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/returns" target="_blank" className="text-ink underline underline-offset-2 hover:opacity-60">
+            Returns policy
+          </Link>
+          .
+        </p>
+
         <p className="mt-4 flex items-center justify-center gap-2 text-xs text-neutral-400">
           <Lock className="h-3 w-3" strokeWidth={1.5} />
           Prices and stock are checked again when you place the order.

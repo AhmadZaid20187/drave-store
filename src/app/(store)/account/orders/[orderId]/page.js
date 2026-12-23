@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, FileText } from "lucide-react";
 import CancelOrderButton from "@/components/account/CancelOrderButton";
 import OrderStatusBadge from "@/components/account/OrderStatusBadge";
 import OrderTimeline from "@/components/ui/OrderTimeline";
@@ -80,7 +80,16 @@ export default async function AccountOrderPage({ params }) {
             <OrderStatusBadge status={order.status} />
           </h1>
         </div>
-        {canCustomerCancel(order) && <CancelOrderButton orderId={order.id} />}
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href={`/account/orders/${order.id}/invoice`}
+            className="inline-flex h-11 items-center gap-2 border border-ink px-5 text-[11px] font-medium uppercase tracking-[0.2em] text-ink transition-colors hover:bg-bone"
+          >
+            <FileText className="h-4 w-4" strokeWidth={1.5} />
+            View invoice
+          </Link>
+          {canCustomerCancel(order) && <CancelOrderButton orderId={order.id} />}
+        </div>
       </header>
 
       <section className="mb-10 border border-line bg-white p-6">
