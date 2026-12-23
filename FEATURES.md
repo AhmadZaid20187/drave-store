@@ -15,6 +15,7 @@
 - My orders with status
 - Invoice for every order, to print or save as PDF
 - Forgot password by email
+- Emails when an order is placed, confirmed, shipped, delivered or cancelled
 - Sign out on phones (menu and account overview); delete my account (password check)
 
 ## Admin
@@ -23,6 +24,7 @@
 - Add, edit and delete products
 - Upload product photos and collection banners (drag and drop, reorder; stored on Cloudinary)
 - Update order status
+- Email to the shop for every new order
 - Invoices and packing slips (no prices); print several orders together
 - Order activity log: who placed, confirmed, shipped, delivered or cancelled each order (admin or customer)
 - Customer list

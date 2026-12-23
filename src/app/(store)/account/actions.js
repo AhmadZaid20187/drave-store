@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { refresh, revalidateTag } from "next/cache";
 import { auth } from "@/lib/auth";
 import { normalizePhone, parseAddress } from "@/lib/address";
+import { notifyOrderStatus } from "@/lib/email/order-notify";
 import { OrderError, cancelUserOrder } from "@/lib/orders";
 import {
   addAddress,
@@ -102,7 +103,8 @@ export async function cancelOrderAction(orderId) {
   if (typeof orderId !== "string") return { error: "Order not found." };
 
   try {
-    await cancelUserOrder(user, orderId);
+    const order = await cancelUserOrder(user, orderId);
+    notifyOrderStatus(order, { cancelledBy: "customer" });
   } catch (error) {
     if (error instanceof OrderError) return { error: error.message };
     console.error("Cancelling order failed:", error);

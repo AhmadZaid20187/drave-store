@@ -21,6 +21,7 @@
 - Step 10a: deploy prep. Clean build and lint (no warnings), "type": "module" in package.json, unused packages removed (mongoose, motion, react-icons), /api/db-check limited to development or admins, .env.example documents every variable, site URL + auth trustedOrigins for localhost, the live URL and Vercel previews, metadataBase + canonicals + share image, sitemap.xml and robots.txt, DRAVE-style site-wide 404 and error pages, README for clients and developers
 - Step 8c: super admin. Roles customer / admin / superadmin; scripts/make-superadmin.js (only way to make one; make-admin.js removed); /admin/users for super admins (search, role and status filters, Make/Remove admin, Block/Unblock with a confirm modal); blocked accounts can't sign in; every change ends the user's sessions and is saved in the activity log shown on the page
 - Collections: collections in MongoDB (ordered product list, banner, active/featured, position). /collections (dark grain banner cards, clip-path reveal, product counts), /collections/[slug] (banner hero, description, active products in the admin's order, not-found, metadata), featured collections on the homepage under Bestsellers, /admin/collections (list with Active/Featured switches, create/edit form with product search and reorder, delete with a confirm modal; products are never deleted), 2 sample collections in the seed
+- Order emails: customers get "Order placed" (items, total, address, payment, View invoice button) and an email when the order is confirmed, shipped, delivered or cancelled; the shop gets "New order". Sent with after() once the order is saved, so nobody waits and a failed email never affects an order. The password reset email has the same design
 - Invoices: A4 invoice and packing slip (no prices) in black and white, ৳ and Bangla through Noto Sans Bengali. Customers: /account/orders/[orderId]/invoice (owner only), "View invoice" on the order and checkout success pages. Admins: /admin/orders/[orderId]/invoice (?type=packing), and ticked orders printed together at /admin/orders/invoices?ids=..., one per page. "Print" and "Save as PDF" both open the browser's print window. All noindex
 - Legal and help pages: /shipping, /returns, /faq, /privacy, /terms on one shared layout (LegalPage: small dark hero, contents list, "Last updated", contact box). Business details in src/lib/site.js, fees from src/lib/shipping.js. Footer "Help" column, agreement line under Place order at checkout, sitemap. Footer links to /my-orders and /contact (404s) fixed
 - Order activity log: /admin/orders/activity (button on the Orders page) lists every status change with who made it (Admin/Customer, name, email), filters for the change and who made it, search by order number or name, 30 per page. The order list shows "by <admin>" or "by customer" under the status; the order page's History is now "Activity log" with role, name and email. Reads the existing statusHistory, so past orders are included
@@ -106,7 +107,7 @@
 - src/models/site-settings.js (siteSettings collection, DEFAULT_HERO_SLIDES, validateHeroSlides), src/lib/hero.js (getHeroSlides cached with tag "hero", getHeroSettings, saveHeroSlides)
 - src/components/sections/HeroSection.js (server, loads slides) + Hero.js (client, takes slides)
 - src/app/admin/hero/page.js, loading.js, actions.js; src/components/admin/HeroForm.js
-- src/lib/email.js: sendEmail() (Gmail, then Resend, else printed in the dev terminal), passwordResetEmail()
+- src/lib/email/: send.js (sendEmail(): Gmail, then Resend, else printed in the dev terminal), layout.js (DRAVE look, esc()), order-templates.js (words of the order emails), order-notify.js (notifyOrderPlaced, notifyOrderStatus, with after()), password-reset.js
 - src/app/(auth)/forgot-password/page.js, reset-password/page.js; src/components/auth/ForgotPasswordForm.js, ResetPasswordForm.js
 
 ## Files (Step 8c, super admin)
@@ -240,7 +241,10 @@
 - Homepage order: Hero, Benefits, New Arrivals, Bestsellers, Promo banners. New Arrivals and Bestsellers come from flags set in the admin, newest first, up to 8 each
 - Hero slides live in siteSettings { _id: "hero" }. With no document the built-in slides show. Saving calls updateTag("hero") and only applies if updatedAt matches. Max 6 slides; with one slide the controls and autoplay are hidden
 - The hero photo library lists files in public/assets/hero and public/images/products
-- Email goes through src/lib/email.js only. Gmail (GMAIL_USER + GMAIL_APP_PASSWORD) for now; Resend (RESEND_API_KEY + EMAIL_FROM) is ready for the live site once a domain is verified. With neither, emails are printed in the dev terminal
+- Email goes through sendEmail() in src/lib/email/send.js only. Gmail (GMAIL_USER + GMAIL_APP_PASSWORD) for now; Resend (RESEND_API_KEY + EMAIL_FROM) is ready for the live site once a domain is verified. With neither, emails are printed in the dev terminal
+- New-order emails go to SITE.email in src/lib/site.js; while that is empty, to GMAIL_USER. Replies to them go to the customer
+- placeOrder() returns { order, created }; created is false for a repeated checkout request, so emails aren't sent twice. cancelUserOrder() and updateOrderStatus() return the changed order
+- after() is best effort: a failed email is logged (`Email "..." failed`), not retried
 - Password reset links work once, for 1 hour, and a reset signs the account out everywhere. "Forgot password" always gives the same answer, so it doesn't show which emails have accounts
 - Email verification on sign-up is still off; it can now use sendEmail() too
 - WhatsApp number comes from NEXT_PUBLIC_WHATSAPP_NUMBER (8801XXXXXXXXX). It is built into the page code, so a change needs a dev restart or a new build. Missing or malformed = no WhatsApp buttons at all
@@ -276,7 +280,7 @@
 - Image deletes never block or undo a save; a failed delete leaves an unused file and logs console.error. Images an order still shows are never deleted, so order history keeps its pictures
 - An image uploaded and then left unsaved (form closed without saving) stays in Cloudinary unused. Removing it in the form before saving deletes it
 - The hero editor still uses image paths/links (not part of this step)
-- The dev-only email print in src/lib/email.js is the one console.log left in app code, on purpose (it is how reset links work without an email sender)
+- The dev-only email print in src/lib/email/send.js is the one console.log left in app code, on purpose (it is how reset links work without an email sender)
 
 ## Problems
 

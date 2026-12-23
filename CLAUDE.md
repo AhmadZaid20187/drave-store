@@ -96,6 +96,10 @@ offering services to small businesses. Read FEATURES.md and PROGRESS.md first.
   in src/lib/shipping.js. Legal and help pages use LegalPage
   (src/components/layout/LegalPage.js) and are listed in LEGAL_PAGES, which feeds
   the footer and sitemap. Update /privacy when the site stores or shares new data
+- Emails: src/lib/email/. Send only with sendEmail() (send.js); build HTML with
+  layout.js (tables and inline styles) and put customer or database text through
+  esc(). Order emails go through order-notify.js after the order is saved, inside
+  after(); a failed email is logged and must never break an order
 - Invoices and packing slips: src/components/invoice/Invoice.js, rules in
   src/lib/invoice.js. Packing slips never show prices. Hide anything that
   shouldn't be on paper with print:hidden; A4 rules are under PRINT in globals.css

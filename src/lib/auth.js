@@ -5,7 +5,8 @@ import { APIError } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { assertCanDeleteAccount, cleanUpDeletedAccount } from "@/lib/account-deletion";
 import { DB_NAME, getMongoClient } from "@/lib/db";
-import { passwordResetEmail, sendEmail } from "@/lib/email";
+import { passwordResetEmail } from "@/lib/email/password-reset";
+import { sendEmail } from "@/lib/email/send";
 import { getSiteUrl, getTrustedOrigins } from "@/lib/site-url";
 
 // Better Auth server config (better-auth 1.7).
@@ -19,7 +20,7 @@ import { getSiteUrl, getTrustedOrigins } from "@/lib/site-url";
 //                       https://your-domain.com on Vercel (read via src/lib/site-url.js)
 //   GMAIL_USER, GMAIL_APP_PASSWORD (or RESEND_API_KEY, EMAIL_FROM)  send the
 //                       reset emails; without them the links are printed in
-//                       the dev terminal (src/lib/email.js)
+//                       the dev terminal (src/lib/email/send.js)
 
 const client = getMongoClient();
 

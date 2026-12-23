@@ -137,12 +137,12 @@ All of them are listed with comments in `.env.example`.
 | `MONGODB_URI` | yes | MongoDB connection string. The app always uses the `drave` database |
 | `BETTER_AUTH_SECRET` | yes | Random string of 32+ characters that signs session cookies (`npx @better-auth/cli secret`) |
 | `BETTER_AUTH_URL` | yes | The site's URL, no trailing slash: `http://localhost:3000` locally, `https://your-domain.com` live |
-| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | for emails | Gmail address and a Google app password; sends password reset emails |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | for emails | Gmail address and a Google app password; sends password reset and order emails |
 | `RESEND_API_KEY`, `EMAIL_FROM` | for emails | Alternative to Gmail for a live shop with its own domain |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | for uploads | Cloudinary account (Settings > API Keys) for product and collection images. The secret stays on the server |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | optional | Shop WhatsApp number like `8801712345678`. Empty hides the WhatsApp buttons |
 
-Without an email sender, password reset emails are printed in the terminal
+Without an email sender, emails are printed in the terminal
 running `npm run dev`, so the flow still works while developing.
 
 ### Seed sample products

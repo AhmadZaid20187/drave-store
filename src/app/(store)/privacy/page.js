@@ -28,7 +28,7 @@ const sections = [
           <tbody>
             <tr>
               <td>Name, email and password</td>
-              <td>Your account and sign-in. The password is stored scrambled (hashed), so we can&apos;t read it.</td>
+              <td>Your account, sign-in and emails about your orders. The password is stored scrambled (hashed), so we can&apos;t read it.</td>
             </tr>
             <tr>
               <td>Phone number and saved addresses</td>

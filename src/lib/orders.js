@@ -72,7 +72,9 @@ export async function restockItems(db, items, { session, now = new Date() }) {
   }
 }
 
-// Places a cash-on-delivery order. Returns the plain order.
+// Places a cash-on-delivery order. Returns { order, created }: the plain order,
+// and created = false when this checkout attempt had already placed it (so the
+// emails aren't sent twice).
 // items: raw cart lines; address: already validated by parseAddress().
 export async function placeOrder({ user, items, address, note, saveAddress, requestId }) {
   const lines = cleanCartItems(items);
@@ -84,7 +86,7 @@ export async function placeOrder({ user, items, address, note, saveAddress, requ
 
   // Same checkout attempt sent twice (double click, retry): return the first order
   const earlier = await orders.findOne({ userId: user.id, requestId });
-  if (earlier) return toPlainOrder(earlier);
+  if (earlier) return { order: toPlainOrder(earlier), created: false };
 
   // Load the products and build the lines from database data only
   const ids = [...new Set(lines.map((line) => line.productId))].map((id) => new ObjectId(id));
@@ -195,7 +197,7 @@ export async function placeOrder({ user, items, address, note, saveAddress, requ
     // The same requestId raced in twice: return the order that won
     if (error?.code === 11000) {
       const winner = await orders.findOne({ userId: user.id, requestId });
-      if (winner) return toPlainOrder(winner);
+      if (winner) return { order: toPlainOrder(winner), created: false };
     }
     if (error instanceof OrderError) {
       // Tell the customer how many are left, if any
@@ -225,10 +227,11 @@ export async function placeOrder({ user, items, address, note, saveAddress, requ
     }
   }
 
-  return toPlainOrder(order);
+  return { order: toPlainOrder(order), created: true };
 }
 
-// A customer cancels their own pending order. The stock goes back, in one transaction.
+// A customer cancels their own pending order. The stock goes back, in one
+// transaction. Returns the cancelled order.
 export async function cancelUserOrder(user, orderId) {
   if (!ObjectId.isValid(orderId)) throw new OrderError("Order not found.", { status: 404 });
 
@@ -236,10 +239,11 @@ export async function cancelUserOrder(user, orderId) {
   const db = client.db(DB_NAME);
   const now = new Date();
   const session = client.startSession();
+  let order;
 
   try {
     await session.withTransaction(async () => {
-      const order = await db.collection(ORDERS).findOneAndUpdate(
+      order = await db.collection(ORDERS).findOneAndUpdate(
         { _id: new ObjectId(orderId), userId: user.id, status: "pending" },
         {
           $set: { status: "cancelled", cancelledAt: now, updatedAt: now },
@@ -256,6 +260,8 @@ export async function cancelUserOrder(user, orderId) {
   } finally {
     await session.endSession();
   }
+
+  return toPlainOrder(order);
 }
 
 // A user's orders, newest first

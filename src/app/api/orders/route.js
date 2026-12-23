@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidateTag } from "next/cache";
 import { parseAddress, parseNote } from "@/lib/address";
 import { MAX_CART_LINES, isValidCartItem } from "@/lib/cart";
+import { notifyOrderPlaced } from "@/lib/email/order-notify";
 import { OrderError, placeOrder } from "@/lib/orders";
 import { getSession } from "@/lib/session";
 
@@ -46,7 +47,7 @@ export async function POST(request) {
   }
 
   try {
-    const order = await placeOrder({
+    const { order, created } = await placeOrder({
       user: session.user,
       items,
       address,
@@ -57,6 +58,9 @@ export async function POST(request) {
 
     // Stock changed: product pages refresh in the background on their next visit
     revalidateTag("products", "max");
+
+    // Emails go out after this response; a failed one never affects the order
+    if (created) notifyOrderPlaced(order);
 
     return NextResponse.json(
       { order: { id: order.id, orderNumber: order.orderNumber } },

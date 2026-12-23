@@ -3,6 +3,7 @@
 import { refresh, revalidateTag } from "next/cache";
 import { ORDER_STATUSES } from "@/lib/constants";
 import { updateOrderStatus } from "@/lib/admin-orders";
+import { notifyOrderStatus } from "@/lib/email/order-notify";
 import { OrderError } from "@/lib/orders";
 import { getAdmin } from "@/lib/session";
 
@@ -18,7 +19,8 @@ export async function updateOrderStatusAction({ orderId, from, to }) {
   }
 
   try {
-    await updateOrderStatus({ orderId, from, to, admin });
+    const order = await updateOrderStatus({ orderId, from, to, admin });
+    notifyOrderStatus(order, { cancelledBy: "admin" });
   } catch (error) {
     if (error instanceof OrderError) {
       if (error.code === "CONFLICT") refresh(); // show the order as it is now

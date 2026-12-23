@@ -273,6 +273,7 @@ export async function getOrderActivity({ status, by, q, page }) {
 // - cancelled: the stock goes back, in the same transaction
 // - delivered + cash on delivery: the money was collected, so paymentStatus = "paid"
 // `from` is the status the admin saw; if someone changed it meanwhile, nothing happens.
+// Returns the changed order.
 export async function updateOrderStatus({ orderId, from, to, admin }) {
   if (typeof orderId !== "string" || !/^[a-f0-9]{24}$/i.test(orderId)) {
     throw new OrderError("Order not found.", { status: 404, code: "NOT_FOUND" });
@@ -285,13 +286,14 @@ export async function updateOrderStatus({ orderId, from, to, admin }) {
   const db = client.db(DB_NAME);
   const now = new Date();
   const session = client.startSession();
+  let order;
 
   try {
     await session.withTransaction(async () => {
       const set = { status: to, updatedAt: now };
       if (to === "cancelled") set.cancelledAt = now;
 
-      const order = await db.collection(ORDERS).findOneAndUpdate(
+      order = await db.collection(ORDERS).findOneAndUpdate(
         { _id: new ObjectId(orderId), status: from },
         { $set: set, $push: { statusHistory: { status: to, at: now, by: actorOf(admin, "admin") } } },
         { returnDocument: "after", session }
@@ -309,9 +311,12 @@ export async function updateOrderStatus({ orderId, from, to, admin }) {
         await db
           .collection(ORDERS)
           .updateOne({ _id: order._id }, { $set: { paymentStatus: "paid", paidAt: now } }, { session });
+        order.paymentStatus = "paid";
       }
     });
   } finally {
     await session.endSession();
   }
+
+  return toPlainOrder(order);
 }
