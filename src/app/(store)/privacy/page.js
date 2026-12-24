@@ -43,8 +43,8 @@ const sections = [
               <td>To answer questions and solve problems with an order.</td>
             </tr>
             <tr>
-              <td>IP address and browser type when you sign in</td>
-              <td>To keep accounts safe.</td>
+              <td>IP address and browser type when you use your account</td>
+              <td>To keep accounts safe and to stop someone trying many passwords.</td>
             </tr>
           </tbody>
         </table>
@@ -83,6 +83,10 @@ const sections = [
           <li>
             <strong>Technical services</strong> that run the website, the database and our emails. Their servers may be
             outside Bangladesh
+          </li>
+          <li>
+            <strong>An error tracking service</strong> (Sentry), which tells us when a page breaks. We keep emails,
+            phone numbers, addresses and passwords out of these reports
           </li>
           <li>
             <strong>WhatsApp</strong>, only if you message us there. WhatsApp&apos;s own privacy policy also applies

@@ -7,6 +7,7 @@ import { addAddress } from "@/lib/profile";
 import { COUNTERS, ORDERS, validateOrder } from "@/models/order";
 import { PRODUCTS } from "@/models/product";
 import { imageUrl } from "@/lib/images";
+import { isObjectIdString } from "@/lib/validate";
 
 // Orders: placing, reading and cancelling. Server only.
 //
@@ -233,7 +234,7 @@ export async function placeOrder({ user, items, address, note, saveAddress, requ
 // A customer cancels their own pending order. The stock goes back, in one
 // transaction. Returns the cancelled order.
 export async function cancelUserOrder(user, orderId) {
-  if (!ObjectId.isValid(orderId)) throw new OrderError("Order not found.", { status: 404 });
+  if (!isObjectIdString(orderId)) throw new OrderError("Order not found.", { status: 404 });
 
   const client = await getClient();
   const db = client.db(DB_NAME);
@@ -278,7 +279,7 @@ export async function getUserOrders(userId, { limit = 50 } = {}) {
 
 // One of the user's own orders, or null (also for someone else's order)
 export async function getUserOrder(userId, orderId) {
-  if (!ObjectId.isValid(orderId) || !/^[a-f0-9]{24}$/i.test(orderId)) return null;
+  if (!isObjectIdString(orderId)) return null;
   const db = await getDb();
   const order = await db.collection(ORDERS).findOne({ _id: new ObjectId(orderId), userId });
   return order ? toPlainOrder(order) : null;

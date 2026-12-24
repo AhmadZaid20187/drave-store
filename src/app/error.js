@@ -4,15 +4,17 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { RotateCcw } from "lucide-react";
 import FullPageMessage, { primaryAction, secondaryAction } from "@/components/ui/FullPageMessage";
+import { reportError } from "@/lib/sentry/report";
 
 // Site-wide error page: shown when a page throws (e.g. the database is
 // unreachable). "Try again" re-renders the page; the error goes to the browser
-// console and, on the server, to the Vercel logs. Users never see details,
+// console and, on the server, to the Vercel logs (and to Sentry when it's on). Users never see details,
 // only the short reference (digest) to quote when reporting it.
 
 export default function Error({ error, reset }) {
   useEffect(() => {
     console.error(error);
+    reportError(error);
   }, [error]);
 
   return (

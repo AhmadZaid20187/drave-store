@@ -17,15 +17,15 @@ const MESSAGES = {
   VALIDATION_ERROR: "Please check your name, email and password and try again.",
 };
 
-// Codes our own server rules send with their own message (src/lib/account-deletion.js)
-const SERVER_MESSAGE_CODES = ["HAS_ACTIVE_ORDERS", "ADMIN_CANNOT_DELETE"];
+// Codes our own server rules send with their own message (src/lib/account-deletion.js, user-rules.js)
+const SERVER_MESSAGE_CODES = ["HAS_ACTIVE_ORDERS", "ADMIN_CANNOT_DELETE", "INVALID_NAME"];
 
 export function authErrorMessage(error) {
   if (!error) return "";
   // No status means the request never reached the server (offline, VPN,
   // firewall or a blocked connection)
   if (!error.status) return "Couldn't reach DRAVE. Check your internet connection (or turn off a VPN) and try again.";
-  if (error.status === 429) return "Too many attempts. Please wait a minute and try again.";
+  if (error.status === 429) return "Too many attempts. Please wait a few minutes and try again.";
   if (SERVER_MESSAGE_CODES.includes(error.code) && error.message) return error.message;
   if (MESSAGES[error.code]) return MESSAGES[error.code];
   // Unknown problem: show the code so the customer can tell us what happened

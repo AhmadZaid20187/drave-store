@@ -6,6 +6,7 @@ import { normalizePhone } from "@/lib/address";
 import { MAX_PRINT_ORDERS } from "@/lib/invoice";
 import { canMoveTo } from "@/lib/order-status";
 import { OrderError, actorOf, restockItems, toPlainOrder } from "@/lib/orders";
+import { parsePage } from "@/lib/validate";
 import { ORDERS } from "@/models/order";
 import { PRODUCTS } from "@/models/product";
 
@@ -120,11 +121,10 @@ export function parseOrderFilters(searchParams = {}) {
   const first = (value) => (Array.isArray(value) ? value[0] : value);
   const status = first(searchParams.status);
   const q = (first(searchParams.q) ?? "").trim().slice(0, 40);
-  const page = Number.parseInt(first(searchParams.page) ?? "1", 10);
   return {
     status: ORDER_STATUSES.includes(status) ? status : "",
     q,
-    page: Number.isInteger(page) && page > 0 ? page : 1,
+    page: parsePage(first(searchParams.page)),
   };
 }
 

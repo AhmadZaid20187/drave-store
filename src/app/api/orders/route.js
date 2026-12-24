@@ -4,6 +4,7 @@ import { parseAddress, parseNote } from "@/lib/address";
 import { MAX_CART_LINES, isValidCartItem } from "@/lib/cart";
 import { notifyOrderPlaced } from "@/lib/email/order-notify";
 import { OrderError, placeOrder } from "@/lib/orders";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { getSession } from "@/lib/session";
 
 // POST /api/orders: places a cash-on-delivery order for the signed-in user.
@@ -22,6 +23,9 @@ function fail(status, error, extra = {}) {
 export async function POST(request) {
   const session = await getSession();
   if (!session) return fail(401, "Please sign in to place an order.");
+
+  const limited = await checkRateLimit("order", session.user.id);
+  if (limited) return limited;
 
   let body;
   try {

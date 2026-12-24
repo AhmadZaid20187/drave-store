@@ -10,7 +10,8 @@ import { getAdmin } from "@/lib/session";
 // Server actions for /admin/orders. Each one checks the admin role itself:
 // a server action can be called directly, without going through the page.
 
-export async function updateOrderStatusAction({ orderId, from, to }) {
+export async function updateOrderStatusAction(payload) {
+  const { orderId, from, to } = payload ?? {};
   const admin = await getAdmin();
   if (!admin) return { error: "Only admins can change orders. Please sign in again." };
 

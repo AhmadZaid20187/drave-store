@@ -4,6 +4,7 @@ import { getDb } from "@/lib/db";
 import { deleteUnusedImages } from "@/lib/image-cleanup";
 import { checkImage, toImage } from "@/lib/images";
 import { slugify } from "@/lib/slug";
+import { isObjectIdString, parseVersion } from "@/lib/validate";
 import {
   COLLECTIONS,
   COLLECTION_LIMITS,
@@ -30,10 +31,6 @@ export class CollectionError extends Error {
 }
 
 const NOT_FOUND = () => new CollectionError("Collection not found.", { code: "NOT_FOUND" });
-
-function isObjectIdString(id) {
-  return typeof id === "string" && /^[a-f0-9]{24}$/i.test(id);
-}
 
 function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -247,7 +244,7 @@ export async function saveCollection({ id, input, updatedAt }) {
     if (!before) throw NOT_FOUND();
 
     const result = await collections.updateOne(
-      { _id: before._id, updatedAt: new Date(updatedAt) },
+      { _id: before._id, updatedAt: parseVersion(updatedAt) },
       { $set: { ...collection, updatedAt: now } }
     );
     if (result.matchedCount === 0) {

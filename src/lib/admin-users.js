@@ -2,6 +2,7 @@ import "server-only";
 import { ObjectId } from "mongodb";
 import { getClient, getDb } from "@/lib/db";
 import { ROLES } from "@/lib/constants";
+import { isObjectIdString, parsePage } from "@/lib/validate";
 import { ACTIVITY_LOG, validateActivity } from "@/models/activity-log";
 import { USERS, isAssignableRole, roleOf } from "@/models/user";
 
@@ -33,12 +34,11 @@ export function parseUserFilters(searchParams = {}) {
   const first = (value) => (Array.isArray(value) ? value[0] : value);
   const role = first(searchParams.role);
   const status = first(searchParams.status);
-  const page = Number.parseInt(first(searchParams.page) ?? "1", 10);
   return {
     q: (first(searchParams.q) ?? "").trim().slice(0, 60),
     role: ROLES.includes(role) ? role : "",
     status: STATUSES.includes(status) ? status : "",
-    page: Number.isInteger(page) && page > 0 ? page : 1,
+    page: parsePage(first(searchParams.page)),
   };
 }
 
@@ -115,7 +115,7 @@ function person(user) {
 
 // Shared checks before any change. Returns the target user document.
 async function loadTarget(db, actor, userId, session) {
-  if (typeof userId !== "string" || !ObjectId.isValid(userId)) {
+  if (!isObjectIdString(userId)) {
     throw new UserAdminError("That account doesn't exist.", "NOT_FOUND");
   }
   if (userId === actor.id) {

@@ -21,7 +21,8 @@ function refreshStore(...slugs) {
   revalidatePath("/admin", "layout");
 }
 
-export async function saveProductAction({ id, input, updatedAt }) {
+export async function saveProductAction(payload) {
+  const { id, input, updatedAt } = payload ?? {};
   if (!(await getAdmin())) return NOT_ADMIN;
 
   try {

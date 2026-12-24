@@ -33,7 +33,8 @@ function failed(error, fallback) {
   return { error: "Something went wrong. Please try again." };
 }
 
-export async function saveCollectionAction({ id, input, updatedAt }) {
+export async function saveCollectionAction(payload) {
+  const { id, input, updatedAt } = payload ?? {};
   if (!(await getAdmin())) return NOT_ADMIN;
   try {
     const saved = await saveCollection({ id, input, updatedAt });

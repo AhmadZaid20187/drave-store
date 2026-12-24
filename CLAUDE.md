@@ -103,6 +103,21 @@ offering services to small businesses. Read FEATURES.md and PROGRESS.md first.
 - Invoices and packing slips: src/components/invoice/Invoice.js, rules in
   src/lib/invoice.js. Packing slips never show prices. Hide anything that
   shouldn't be on paper with print:hidden; A4 rules are under PRINT in globals.css
+- Rate limits are counted in MongoDB, never in memory (Vercel): src/lib/rate-limit.js.
+  AUTH_RATE_LIMIT is Better Auth's own limiter (per IP, "rateLimit" collection);
+  checkRateLimit(name, userId) is ours (per user, "apiRateLimits", TTL index) and
+  returns null or a ready 429 response. Call it after the sign-in/admin check
+- Security headers: src/lib/security-headers.js, used by next.config.mjs. A new
+  outside service (images, scripts, API calls from the browser) must be added to
+  its Content-Security-Policy or the browser blocks it
+- Input checks: every API route and server action checks who is calling first,
+  then every value (type, allowed list, max length). Helpers in src/lib/validate.js
+  (isObjectIdString, parsePage, parseVersion). Never use ObjectId.isValid() on
+  browser input: it accepts any 12 characters. Server actions take `payload` and
+  read `payload ?? {}`. Account fields (name) are limited in src/lib/user-rules.js
+- Sentry (src/lib/sentry/, src/instrumentation*.js) is on only when SENTRY_DSN is
+  set. Errors only; console.error on the server is reported too, so never put
+  customer data in it. cleanEvent() in options.js removes personal data
 - Every env var is listed with a comment in .env.example. Add new ones there
 - SEO: every page has metadata (private pages use robots noindex); public
   pages set alternates.canonical. Update src/app/sitemap.js and robots.js when

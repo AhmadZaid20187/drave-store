@@ -6,7 +6,8 @@ import { getAdmin } from "@/lib/session";
 
 // Server action for /admin/homepage. Checks the admin role itself, because a
 // server action can be called without opening the page.
-export async function saveHomepageAction({ sections, updatedAt }) {
+export async function saveHomepageAction(payload) {
+  const { sections, updatedAt } = payload ?? {};
   const admin = await getAdmin();
   if (!admin) return { error: "Only admins can change the homepage. Please sign in again." };
 

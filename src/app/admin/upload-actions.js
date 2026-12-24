@@ -13,7 +13,9 @@ export async function discardUploadsAction(publicIds) {
   if (!Array.isArray(publicIds) || publicIds.length > 20) return { error: "Nothing to remove." };
 
   const folders = Object.values(UPLOAD_FOLDERS).map((f) => `${f}/`);
-  const ids = publicIds.filter((id) => typeof id === "string" && folders.some((f) => id.startsWith(f)));
+  const ids = publicIds.filter(
+    (id) => typeof id === "string" && /^[a-zA-Z0-9/_-]{1,200}$/.test(id) && folders.some((f) => id.startsWith(f))
+  );
   await deleteUnusedImages(ids);
   return { ok: true };
 }

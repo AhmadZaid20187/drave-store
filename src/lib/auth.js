@@ -7,7 +7,9 @@ import { assertCanDeleteAccount, cleanUpDeletedAccount } from "@/lib/account-del
 import { DB_NAME, getMongoClient } from "@/lib/db";
 import { passwordResetEmail } from "@/lib/email/password-reset";
 import { sendEmail } from "@/lib/email/send";
+import { AUTH_RATE_LIMIT } from "@/lib/rate-limit";
 import { getSiteUrl, getTrustedOrigins } from "@/lib/site-url";
+import { checkUserFields } from "@/lib/user-rules";
 
 // Better Auth server config (better-auth 1.7).
 // Uses the same MongoClient as the rest of the app (src/lib/db.js), so there is
@@ -36,6 +38,11 @@ export const auth = betterAuth({
   // URLs, and localhost while developing (see src/lib/site-url.js)
   baseURL: getSiteUrl(),
   trustedOrigins: getTrustedOrigins(),
+
+  // Too many sign-in, sign-up or password tries: 429. Counted in MongoDB
+  // (src/lib/rate-limit.js). Vercel sets x-forwarded-for itself, so the IP
+  // address can't be faked there.
+  rateLimit: AUTH_RATE_LIMIT,
 
   emailAndPassword: {
     enabled: true,
@@ -87,8 +94,13 @@ export const auth = betterAuth({
     },
   },
 
-  // Every sign-in creates a session: refuse it for blocked accounts
   databaseHooks: {
+    // Length limits, whoever calls the sign-up or update-user endpoint
+    user: {
+      create: { before: async (data) => checkUserFields(data) },
+      update: { before: async (data) => checkUserFields(data) },
+    },
+    // Every sign-in creates a session: refuse it for blocked accounts
     session: {
       create: {
         before: async (session) => {

@@ -1,6 +1,7 @@
 import "server-only";
 import { ObjectId } from "mongodb";
 import { getDb } from "@/lib/db";
+import { parsePage } from "@/lib/validate";
 import { getUserOrders } from "@/lib/orders";
 import { getProfile } from "@/lib/profile";
 import { ORDERS } from "@/models/order";
@@ -21,10 +22,9 @@ function escapeRegex(text) {
 
 export function parseCustomerFilters(searchParams = {}) {
   const first = (value) => (Array.isArray(value) ? value[0] : value);
-  const page = Number.parseInt(first(searchParams.page) ?? "1", 10);
   return {
     q: (first(searchParams.q) ?? "").trim().slice(0, 60),
-    page: Number.isInteger(page) && page > 0 ? page : 1,
+    page: parsePage(first(searchParams.page)),
   };
 }
 

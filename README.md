@@ -140,6 +140,8 @@ All of them are listed with comments in `.env.example`.
 | `GMAIL_USER`, `GMAIL_APP_PASSWORD` | for emails | Gmail address and a Google app password; sends password reset and order emails |
 | `RESEND_API_KEY`, `EMAIL_FROM` | for emails | Alternative to Gmail for a live shop with its own domain |
 | `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | for uploads | Cloudinary account (Settings > API Keys) for product and collection images. The secret stays on the server |
+| `SENTRY_DSN` | optional | Turns on error tracking with Sentry. Empty: off, nothing is loaded or sent |
+| `SENTRY_ORG`, `SENTRY_PROJECT`, `SENTRY_AUTH_TOKEN` | optional | Upload source maps during the build, so Sentry shows the real code lines |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | optional | Shop WhatsApp number like `8801712345678`. Empty hides the WhatsApp buttons |
 
 Without an email sender, emails are printed in the terminal
@@ -204,6 +206,26 @@ Preview deployments can sign in too: their Vercel URLs are trusted automatically
   pages, and every active product
 - `/robots.txt` blocks `/admin`, `/account`, `/checkout`, `/api`, the cart and the
   sign-in pages; private pages also send `noindex`
+
+### Security
+
+- **Rate limits**, counted in MongoDB so they work on Vercel. Too many tries get
+  a 429 answer with a friendly message. Change them in `src/lib/rate-limit.js`.
+
+  | What | Limit | Counted per |
+  | --- | --- | --- |
+  | Sign in | 10 in 5 minutes | IP address |
+  | Sign up | 10 in 10 minutes | IP address |
+  | Forgot password | 5 in 15 minutes | IP address |
+  | Place an order | 10 in 10 minutes | customer |
+  | Image upload | 100 in 10 minutes | admin |
+
+- **Security headers** on every response, including a Content-Security-Policy
+  (`src/lib/security-headers.js`). Add new outside services there
+- **Admin pages and actions** each check the role on the server, and all input is
+  checked for type, allowed values and length
+- **Error tracking** with Sentry when `SENTRY_DSN` is set. Emails, phone numbers,
+  addresses, passwords, cookies and form data are not sent (`src/lib/sentry/options.js`)
 
 ### Checking the database connection
 

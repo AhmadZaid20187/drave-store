@@ -6,7 +6,8 @@ import { getAdmin } from "@/lib/session";
 
 // Server action for /admin/homepage/hero. Checks the admin role itself, because a
 // server action can be called without opening the page.
-export async function saveHeroAction({ slides, updatedAt }) {
+export async function saveHeroAction(payload) {
+  const { slides, updatedAt } = payload ?? {};
   const admin = await getAdmin();
   if (!admin) return { error: "Only admins can change the hero. Please sign in again." };
 

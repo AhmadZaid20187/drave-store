@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/lib/db";
+import { parseVersion } from "@/lib/validate";
 import {
   DEFAULT_HERO_SLIDES,
   HERO_ID,
@@ -81,7 +82,7 @@ export async function saveHeroSlides({ input, updatedAt, admin }) {
   const doc = { slides, updatedAt: now, updatedBy: { id: admin.id, name: admin.name } };
 
   if (updatedAt) {
-    const result = await settings.updateOne({ _id: HERO_ID, updatedAt: new Date(updatedAt) }, { $set: doc });
+    const result = await settings.updateOne({ _id: HERO_ID, updatedAt: parseVersion(updatedAt) }, { $set: doc });
     if (result.matchedCount === 0) {
       throw new HeroError("Someone else saved the hero after you opened this page. Reload and try again.", {
         code: "CONFLICT",

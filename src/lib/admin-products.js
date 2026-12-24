@@ -6,6 +6,7 @@ import { deleteUnusedImages } from "@/lib/image-cleanup";
 import { checkImage, imageUrl, toImage } from "@/lib/images";
 import { LOW_STOCK_LIMIT } from "@/lib/admin-orders";
 import { slugify } from "@/lib/slug";
+import { isObjectIdString, parsePage, parseVersion } from "@/lib/validate";
 import { COLLECTIONS } from "@/models/collection";
 import { ORDERS } from "@/models/order";
 import { PRODUCTS, productErrorFields, validateProduct } from "@/models/product";
@@ -17,6 +18,7 @@ export const PRODUCT_PAGE_SIZE = 20;
 export const MAX_IMAGES = MAX_PRODUCT_IMAGES;
 export const MAX_COLORS = 10;
 const MAX_STOCK = 100000;
+const MAX_PRICE = 1000000; // BDT
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 export class ProductError extends Error {
@@ -31,22 +33,17 @@ function escapeRegex(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-function isObjectIdString(id) {
-  return typeof id === "string" && /^[a-f0-9]{24}$/i.test(id);
-}
-
 // --- List ---
 
 export function parseProductFilters(searchParams = {}) {
   const first = (value) => (Array.isArray(value) ? value[0] : value);
   const category = first(searchParams.category);
   const status = first(searchParams.status);
-  const page = Number.parseInt(first(searchParams.page) ?? "1", 10);
   return {
     q: (first(searchParams.q) ?? "").trim().slice(0, 60),
     category: CATEGORIES.includes(category) ? category : "",
     status: status === "active" || status === "hidden" ? status : "",
-    page: Number.isInteger(page) && page > 0 ? page : 1,
+    page: parsePage(first(searchParams.page)),
   };
 }
 
@@ -169,7 +166,7 @@ function buildProduct(input) {
 
   const colors = (Array.isArray(input?.colors) ? input.colors : []).slice(0, MAX_COLORS + 1).map((c) => ({
     name: text(c?.name, 30),
-    hex: HEX.test(c?.hex ?? "") ? c.hex.toLowerCase() : "",
+    hex: typeof c?.hex === "string" && HEX.test(c.hex) ? c.hex.toLowerCase() : "",
   }));
   if (colors.length > MAX_COLORS) fieldErrors.colors = `Use ${MAX_COLORS} colors or fewer.`;
   const names = colors.map((c) => c.name.toLowerCase());
@@ -195,6 +192,9 @@ function buildProduct(input) {
 
   const price = toInt(input?.price);
   const compareAtPrice = toInt(input?.compareAtPrice);
+  const tooHigh = `Use ${MAX_PRICE.toLocaleString("en-US")} taka or less.`;
+  if (price > MAX_PRICE) fieldErrors.price = tooHigh;
+  if (compareAtPrice > MAX_PRICE) fieldErrors.compareAtPrice = tooHigh;
 
   const product = {
     name,
@@ -255,7 +255,7 @@ export async function saveProduct({ id, input, updatedAt }) {
 
     const unset = product.compareAtPrice === undefined ? { $unset: { compareAtPrice: "" } } : {};
     const result = await products.updateOne(
-      { _id: before._id, updatedAt: new Date(updatedAt) },
+      { _id: before._id, updatedAt: parseVersion(updatedAt) },
       { $set: { ...product, updatedAt: now }, ...unset }
     );
     if (result.matchedCount === 0) {

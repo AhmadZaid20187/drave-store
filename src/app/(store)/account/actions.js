@@ -29,7 +29,8 @@ const ADDRESS_ID = /^[a-f0-9]{24}$/i;
 
 // --- Profile ---
 
-export async function updateProfileAction({ name, phone }) {
+export async function updateProfileAction(payload) {
+  const { name, phone } = payload ?? {};
   const user = await currentUser();
   if (!user) return SIGNED_OUT;
 
@@ -54,7 +55,8 @@ export async function updateProfileAction({ name, phone }) {
 
 // --- Addresses ---
 
-export async function saveAddressAction({ id, address: raw, makeDefault }) {
+export async function saveAddressAction(payload) {
+  const { id, address: raw, makeDefault } = payload ?? {};
   const user = await currentUser();
   if (!user) return SIGNED_OUT;
 

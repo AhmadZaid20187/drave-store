@@ -32,7 +32,8 @@ async function run(change, successMessage) {
 }
 
 // to: "admin" (make admin) or "customer" (remove admin)
-export async function changeRoleAction({ userId, to }) {
+export async function changeRoleAction(payload) {
+  const { userId, to } = payload ?? {};
   return run(
     (actor) => changeUserRole({ actor, userId, to }),
     (entry) =>
@@ -42,9 +43,10 @@ export async function changeRoleAction({ userId, to }) {
   );
 }
 
-export async function setBlockedAction({ userId, blocked }) {
+export async function setBlockedAction(payload) {
+  const { userId, blocked } = payload ?? {};
   return run(
-    (actor) => setUserBlocked({ actor, userId, blocked: blocked === true }),
+    (actor) => setUserBlocked({ actor, userId, blocked }),
     (entry) =>
       blocked
         ? `${entry.target.name || entry.target.email} is blocked and was signed out everywhere.`

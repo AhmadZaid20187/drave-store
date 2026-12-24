@@ -1,6 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { getDb } from "@/lib/db";
+import { parseVersion } from "@/lib/validate";
 import {
   BENEFIT_COUNT,
   HOMEPAGE_ID,
@@ -57,8 +58,9 @@ const text = (value, max) => (typeof value === "string" ? value.trim().slice(0, 
 // Keeps only known keys and settings, trimmed, in the order sent
 function cleanSections(input) {
   return (Array.isArray(input) ? input : []).slice(0, 20).map((section) => {
-    const def = SECTION_BY_KEY[section?.key];
-    if (!def) return { key: String(section?.key ?? "") };
+    const key = typeof section?.key === "string" ? section.key.slice(0, 40) : "";
+    if (!Object.hasOwn(SECTION_BY_KEY, key)) return { key: "" }; // refused by the validation
+    const def = SECTION_BY_KEY[key];
     const clean = { key: def.key, isActive: section.isActive === true };
     if (def.fields.includes("label")) clean.label = text(section.label, HOMEPAGE_LIMITS.label);
     if (def.fields.includes("title")) clean.title = text(section.title, HOMEPAGE_LIMITS.title);
@@ -101,7 +103,7 @@ export async function saveHomepageSections({ input, updatedAt, admin }) {
   const doc = { sections, updatedAt: new Date(), updatedBy: { id: admin.id, name: admin.name } };
 
   if (updatedAt) {
-    const result = await settings.updateOne({ _id: HOMEPAGE_ID, updatedAt: new Date(updatedAt) }, { $set: doc });
+    const result = await settings.updateOne({ _id: HOMEPAGE_ID, updatedAt: parseVersion(updatedAt) }, { $set: doc });
     if (result.matchedCount === 0) throw CONFLICT();
     return;
   }
